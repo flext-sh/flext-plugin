@@ -13,7 +13,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_core import FlextSettings
+from flext_cli import FlextCliSettings
 
 from flext_plugin import FlextPluginConfig, FlextPluginSettings, config
 from tests import c, tm, u
@@ -22,7 +22,7 @@ from tests import c, tm, u
 # absence of 7 fields (app_name, enable_caching, cache_ttl, max_workers,
 # timeout_seconds, api_key, database_url) that the real FlextSettings root no
 # longer declares, so the test was vacuous. The live contract is checked against
-# the runtime SSOT instead: FlextSettings.model_fields is the single source of
+# the runtime SSOT instead: FlextCliSettings.model_fields is the single source of
 # truth for the universal operational fields (debug/trace/log_level/timezone/
 # async_logging), and FlextPluginSettings must neither add nor drop fields.
 _UNIVERSAL_FIELDS: tuple[str, ...] = (
@@ -89,10 +89,10 @@ class TestsFlextPluginConfig:
 
     @staticmethod
     def test_plugin_settings_match_root_field_contract() -> None:
-        """Plugin settings declare exactly the FlextSettings SSOT root fields."""
+        """Plugin settings declare exactly the FlextCliSettings SSOT root fields."""
         tm.that(
             set(FlextPluginSettings.model_fields),
-            eq=frozenset(FlextSettings.model_fields),
+            eq=frozenset(FlextCliSettings.model_fields),
         )
 
     @staticmethod
