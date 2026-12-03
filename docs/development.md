@@ -11,9 +11,16 @@
 - [Architecture Compliance](#architecture-compliance)
   - [Current Status ✅ COMPLIANT](#current-status-compliant)
   - [Compliance Achieved](#compliance-achieved)
-  - [Test Guidelines](#test-guidelines)
-- [Plugin Development](#plugin-development)
-  - [Creating Plugins](#creating-plugins)
+- [Testing](#testing)
+  - [Test Structure](#test-structure)
+  - [Testing Commands](#testing-commands)
+  - [4. Pull Request](#4-pull-request)
+- [Debugging](#debugging)
+  - [Common Issues](#common-issues)
+- [Release Process](#release-process)
+  - [Version Management](#version-management)
+  - [Quality Requirements](#quality-requirements)
+- [Getting Help](#getting-help)
 
 <!-- TOC END -->
 
@@ -101,7 +108,7 @@ All modules follow the FLEXT single-class-per-module pattern:
 # ✅ COMPLIANT - Current implementation
 from __future__ import annotations
 
-from flext_core import m, p
+from flext_core import m
 
 
 class FlextPluginModels(m):

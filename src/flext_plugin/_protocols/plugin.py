@@ -553,60 +553,6 @@ class FlextPluginProtocolsPlugin:
             ...
 
     @runtime_checkable
-    class Validation(Protocol):
-        """Protocol for plugin validation operations."""
-
-        def validate_plugin_compatibility(self, plugin_name: str) -> bool:
-            """Validate plugin compatibility.
-
-            Args:
-                plugin_name: Name of the plugin to validate.
-
-            Returns:
-                ``True`` when the plugin is compatible, ``False`` otherwise.
-
-            """
-            ...
-
-        def validate_plugin_dependencies(self, plugin_name: str) -> bool:
-            """Validate plugin dependencies.
-
-            Args:
-                plugin_name: Name of the plugin to validate.
-
-            Returns:
-                ``True`` when all dependencies are satisfied, ``False``
-                otherwise.
-
-            """
-            ...
-
-        def validate_plugin_permissions(self, plugin_name: str) -> bool:
-            """Validate plugin permissions.
-
-            Args:
-                plugin_name: Name of the plugin to validate.
-
-            Returns:
-                ``True`` when the permissions are valid, ``False``
-                otherwise.
-
-            """
-            ...
-
-        def validate_plugin_structure(self, plugin_data: t.JsonValue) -> bool:
-            """Validate plugin structure.
-
-            Args:
-                plugin_data: Plugin payload to validate.
-
-            Returns:
-                ``True`` when the structure is valid, ``False`` otherwise.
-
-            """
-            ...
-
-    @runtime_checkable
     class Storage(Protocol):
         """Protocol for plugin storage operations."""
 
