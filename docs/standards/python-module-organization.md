@@ -32,12 +32,18 @@
 - [🚀 Performance & Optimization Patterns](#performance-optimization-patterns)
   - [Lazy Plugin Loading](#lazy-plugin-loading)
   - [Plugin Caching Patterns](#plugin-caching-patterns)
+- [📏 Code Quality Standards](#code-quality-standards)
+  - [Type Annotation Requirements](#type-annotation-requirements)
+  - [Error Handling Standards](#error-handling-standards)
+  - [Plugin Documentation Standards](#plugin-documentation-standards)
 - [📋 Checklist for Plugin Module Creation](#checklist-for-plugin-module-creation)
   - [Plugin Module Creation Checklist](#plugin-module-creation-checklist)
   - [Plugin Quality Gate Checklist](#plugin-quality-gate-checklist)
   - [Plugin-Specific Validation](#plugin-specific-validation)
 - [🌐 FLEXT Ecosystem Integration Guidelines](#flext-ecosystem-integration-guidelines)
   - [Cross-Project Plugin Standards](#cross-project-plugin-standards)
+  - [Plugin Configuration Integration](#plugin-configuration-integration)
+  - [Plugin Registry Integration](#plugin-registry-integration)
 
 <!-- TOC END -->
 
@@ -1258,7 +1264,7 @@ class LazyPluginLoader:
 
 ### **Plugin Caching Patterns**
 
-`````python
+```text
 from __future__ import annotations
 
 from collections.abc import (
@@ -1284,7 +1290,7 @@ class PluginCache:
 
     def cache_plugin_result(
         self,
-        cache_key_func: collections.abc.Callable[..., ...]
+        cache_key_func: collections.abc.Callable[..., str],
         invalidate_on_plugin_change: bool = True,
     ):
         """Decorator for caching plugin operation results."""
@@ -1377,7 +1383,7 @@ def execute_plugin_cached(plugin_id: str, settings: dict) -> p.Result[t.JsonValu
     """Execute plugin with caching."""
     # Actual plugin execution logic
     pass
-
+```
 
 ---
 
@@ -1527,7 +1533,7 @@ def bad_plugin_operation(plugin: FlextPlugin) -> None:
 
 ### **Plugin Documentation Standards**
 
-````python
+````text
 from __future__ import annotations
 
 from collections.abc import (
@@ -1577,7 +1583,7 @@ class DataProcessorPlugin(FlextPlugin):
                 "deduplicate": false
             }
         }
-`````
+```
 
 ```text
 Example:
@@ -1711,9 +1717,7 @@ def execute(self, data: dict) -> p.Result[dict]:
         ...     print(f"Processing time: {stats['processing_time']}s")
     """
     # Implementation follows...
-```
-
-`````text
+````
 
 ---
 
@@ -1763,7 +1767,7 @@ def execute(self, data: dict) -> p.Result[dict]:
 
 ### **Cross-Project Plugin Standards**
 
-````python
+```text
 # ✅ Standard plugin creation across ecosystem projects
 from __future__ import annotations
 
@@ -1816,7 +1820,7 @@ def create_oracle_tap_plugin(tap_config: dict) -> p.Result[FlextPlugin]:
 # ❌ Don't create custom plugin systems per project
 class OracleCustomPlugin:  # Creates ecosystem fragmentation
     pass
-
+```
 
 ### **Plugin Configuration Integration**
 
@@ -1857,7 +1861,7 @@ class ProjectPluginConfig(PluginSystemSettings):
 
     # Inherit base plugin settings
     # discovery_paths, hot_reload_enabled, etc.
-
+```
 
 ### **Plugin Registry Integration**
 
@@ -1905,7 +1909,7 @@ class EcosystemPluginManager:
                         registered_plugins.append(plugin.name)
 
         return r[bool].ok(registered_plugins)
-````
+```
 
 ---
 
@@ -1913,4 +1917,3 @@ class EcosystemPluginManager:
 ecosystem contributors **Scope**: Python module organization for plugin system
 development **Version**: 0.12.0-dev → 0.9.9 development guidelines for plugin
 architecture
-`````

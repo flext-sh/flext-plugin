@@ -1,4 +1,4 @@
-# AUTO-GENERATED FILE — Regenerate with: make gen
+# AUTO-GENERATED FILE — Regenerate with: make check
 """Flext Plugin. Protocols package.
 
 Copyright (c) 2026 FLEXT Team. All rights reserved.
@@ -33,6 +33,7 @@ install_lazy_exports(
     },
     public_exports=__all__,
     deferred_members=(
+        "FlextPluginProtocolsBase",
         "FlextPluginProtocolsPlatform",
         "FlextPluginProtocolsPlugin",
     ),
