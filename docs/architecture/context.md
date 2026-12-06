@@ -1,5 +1,10 @@
 # System Context (C4 Level 1)
 
+> **Hot reload status — 2026-12-06:** File watching and automatic reloading are
+> not implemented. Both public lifecycle operations return an explicit failure.
+> Watcher components and configuration below describe design intent. See the
+> [current runtime contract](../development.md#hot-reload-problems).
+
 <!-- TOC START -->
 
 - [🎯 System Context Overview](#system-context-overview)
@@ -440,7 +445,7 @@ async def run() -> None:
 - ✅ Production-ready plugin management
 - ✅ File-based plugin discovery
 - ✅ FLEXT ecosystem integration
-- ✅ Hot reload capabilities
+- Hot reload is unavailable; start and stop return an explicit failure.
 
 ### Version 0.10.0 (Next)
 

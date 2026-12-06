@@ -1,5 +1,10 @@
 # Python Module Organization & Semantic Patterns
 
+> **Hot reload status — 2026-12-06:** File watching and automatic reloading are
+> not implemented. Both public lifecycle operations return an explicit failure.
+> Watcher components and configuration below describe design intent. See the
+> [current runtime contract](../development.md#hot-reload-problems).
+
 <!-- TOC START -->
 
 - [🏗️ Module Architecture Overview](#module-architecture-overview)
@@ -62,7 +67,8 @@ architectural layers for lifecycle management, discovery, and hot-reload capabil
 
 1. **Plugin-First Architecture**: Every module designed for dynamic plugin loading
 1. **Lifecycle Management**: Clear separation of plugin states and transitions
-1. **Hot-Reload Capability**: File watching and dynamic reloading support
+1. **Hot-Reload Capability**: Planned file watching and dynamic reloading;
+   unavailable in the current runtime.
 1. **Type-Safe Plugin System**: Comprehensive type hints for plugin interfaces
 1. **Ecosystem Integration**: Seamless integration with 32 FLEXT projects
 

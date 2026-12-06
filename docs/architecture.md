@@ -1,5 +1,10 @@
 # Architecture
 
+> **Hot reload status — 2026-12-06:** File watching and automatic reloading are
+> not implemented. Both public lifecycle operations return an explicit failure.
+> Watcher components and configuration below describe design intent. See the
+> [current runtime contract](development.md#hot-reload-problems).
+
 <!-- TOC START -->
 
 - [Clean Architecture Overview](#clean-architecture-overview)
@@ -171,7 +176,8 @@ class FlextPluginPlatform:
 
 - **FlextPluginService**: Core plugin operations
 - **FlextPluginDiscoveryService**: Plugin discovery and validation
-- **Hot Reload Services**: File watching and reload logic
+- **Hot Reload Services**: Planned file watching; the public facade reports
+  capability unavailability.
 
 ---
 
@@ -314,7 +320,7 @@ classes:
 - ✅ `entities.py`: Unified `FlextPluginModels` class (domain entities)
 - ✅ `implementations.py`: Unified `FlextPluginImplementations` class (concrete
   implementations)
-- ✅ `hot_reload.py`: Unified `FlextPluginHotReload` class (file monitoring)
+- Hot reload has no runtime implementation; the public facade returns a failure.
 - ✅ All 20 modules: Single main class following FLEXT ecosystem patterns
 
 ### Architecture Achievements

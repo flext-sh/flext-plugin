@@ -218,13 +218,25 @@ instead of catching exceptions around the call.
 
 #### Hot Reload Problems
 
-```bash
-# Check watchdog integration
-make check
+Hot reload is not implemented in the current package. The public methods
+`FlextPluginApi.start_hot_reload(paths)` and `stop_hot_reload()` return failed
+results with `Hot reload is not implemented`. They preserve the registry and
+execution records. Check `result.failure` and `result.error` before reporting
+that a watcher started or stopped.
 
-# Verify file permissions
-ls -la plugins/
+Installing Watchdog, changing file permissions, or setting a reload flag does
+not connect a watcher to this facade. Discovery, loading, and execution retain
+their existing public injection contracts.
+
+Run the ordinary contract checks from the workspace root:
+
+```bash
+make check
+make tests
 ```
+
+Contract revalidation: v1.0 · 2026-12-06 · Marlon Costa
+<marlon.costa@datacosmos.com.br> — Datacosmos.
 
 ---
 

@@ -1,5 +1,10 @@
 # Architecture Decision Records (ADRs)
 
+> **Hot reload revalidation — 2026-12-06:** The historical decisions below retain
+> their design context. The current package has no watcher implementation; both
+> public lifecycle operations return an explicit failure. See the
+> [runtime contract](../../development.md#hot-reload-problems).
+
 <!-- TOC START -->
 
 - [📋 ADR Overview](#adr-overview)

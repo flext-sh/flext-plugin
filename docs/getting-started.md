@@ -133,10 +133,13 @@ if discovery_result.success:
 # Plugin discovery paths
 export FLEXT_PLUGIN_DISCOVERY_PATHS="plugins:~/.flext/plugins:/opt/flext/plugins"
 
-# Hot reload settings
-export FLEXT_PLUGIN_HOT_RELOAD=true
-export FLEXT_PLUGIN_WATCH_INTERVAL=2
+# Hot reload has no runtime implementation in this package.
 ```
+
+The previously documented `FLEXT_PLUGIN_HOT_RELOAD` and
+`FLEXT_PLUGIN_WATCH_INTERVAL` settings do not start a watcher. The public hot reload
+operations return an explicit failure; see the
+[lifecycle contract](development.md#hot-reload-problems).
 
 ### Plugin Directory Structure
 

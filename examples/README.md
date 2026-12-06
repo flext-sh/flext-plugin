@@ -53,7 +53,8 @@ the FLEXT Plugin system.
 
 ### 🛠️ Development Workflow
 
-- **Hot Reload Demo** - Development with live reloading (*Documentation coming soon*)
+- **Hot Reload Demo** - Planned; the current public API reports an unavailable
+  capability.
 - **Testing Plugins** - Comprehensive testing strategies (*Documentation coming soon*)
 - **Plugin Debugging** - Debugging and troubleshooting (*Documentation coming soon*)
 
@@ -108,16 +109,24 @@ tap_plugin = create_flext_plugin(
 
 ### Hot Reload Development
 
+No watcher is implemented in this package. Both operations return a failed result;
+handle that result instead of announcing live reloading.
+
 ```python
 from __future__ import annotations
 
-from flext_plugin import enable_hot_reload
+from flext_plugin import FlextPluginApi
 
-# Enable hot reload for development
-enable_hot_reload(watch_paths=["./plugins", "./custom-plugins"], reload_on_change=True)
-
-print("Hot reload enabled - modify plugin files to see changes")
+api = FlextPluginApi()
+started = api.start_hot_reload(["./plugins", "./custom-plugins"])
+if started.failure:
+    print(started.error)
+stopped = api.stop_hot_reload()
+if stopped.failure:
+    print(stopped.error)
 ```
+
+See the [current lifecycle contract](../docs/development.md#hot-reload-problems).
 
 ### Testing Setup
 
@@ -168,7 +177,7 @@ examples/
 │   ├── docker-compose.yml    # Container setup
 │   └── README.md
 │
-├── hot-reload-demo/          # Hot reload development
+├── hot-reload-demo/          # Planned hot reload demo; not shipped
 │   ├── demo_plugin.py        # Demo plugin
 │   ├── development.py        # Development server
 │   ├── watch_config.json     # Watch configuration
@@ -213,13 +222,13 @@ pytest test_plugin.py -v
 
 ### Development Mode
 
-```bash
-# Start hot reload development server
-cd docs/examples/hot-reload-demo
-python development.py
+The proposed hot-reload demo directory is not shipped. There is no watcher server
+to start. Validate the public lifecycle results through the ordinary checks from
+the workspace root:
 
-# In another terminal, modify demo_plugin.py to see live changes
-echo "# Modified at $(date)" >> demo_plugin.py
+```bash
+make check
+make tests
 ```
 
 ## Example Templates
