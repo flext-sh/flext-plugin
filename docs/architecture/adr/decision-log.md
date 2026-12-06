@@ -37,7 +37,7 @@
 <!-- TOC END -->
 
 **Chronological Record of Architectural Decisions** | **Version**: 0.9.0 | **Last
-Updated**: October 2025
+Updated**: 2026-12-06
 
 ---
 
