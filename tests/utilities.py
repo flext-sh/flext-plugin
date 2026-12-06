@@ -202,51 +202,6 @@ class TestsFlextPluginUtilities(FlextTestsUtilities, FlextPluginUtilities):
                 _ = execution_id
                 return r[bool].ok(value=True)
 
-        class FailingDiscovery:
-            """Real discovery whose operations always fail deterministically."""
-
-            @staticmethod
-            def discover_plugin(
-                plugin_path: str,
-            ) -> p.Result[p.Plugin.DiscoveryData]:
-                """Report a real discovery failure for one plugin.
-
-                Returns:
-                    The resulting ``p.Result[p.Plugin.DiscoveryData]``.
-
-                """
-                _ = plugin_path
-                return r[p.Plugin.DiscoveryData].fail("discovery failed")
-
-            @staticmethod
-            def discover_plugins(
-                paths: Sequence[str],
-            ) -> p.Result[Sequence[p.Plugin.DiscoveryData]]:
-                """Report a real discovery failure for the given paths.
-
-                Returns:
-                    The resulting
-                        ``p.Result[Sequence[p.Plugin.DiscoveryData]]``.
-
-                """
-                _ = paths
-                return r[Sequence[p.Plugin.DiscoveryData]].fail(
-                    "discovery failed",
-                )
-
-            @staticmethod
-            def validate_plugin(
-                plugin_data: p.Plugin.DiscoveryData,
-            ) -> p.Result[bool]:
-                """Report a real validation failure.
-
-                Returns:
-                    The resulting ``p.Result[bool]``.
-
-                """
-                _ = plugin_data
-                return r[bool].fail("discovery failed")
-
 
 u = TestsFlextPluginUtilities
 __all__: list[str] = ["TestsFlextPluginUtilities", "u"]
