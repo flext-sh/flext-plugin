@@ -146,10 +146,24 @@ class TestsFlextPluginPlatformService:
         tm.that(api.list_plugins().value, eq=[])
 
     @staticmethod
-    def test_hot_reload_preserves_existing_lifecycle_contract(tmp_path: Path) -> None:
-        """The registry migration does not change the existing hot-reload behavior."""
+    @c.Tests.MARK.parametrize("start", [True, False], ids=["start", "stop"])
+    def test_hot_reload_reports_unavailable_without_changing_state(
+        tmp_path: Path,
+        *,
+        start: bool,
+    ) -> None:
+        """An unavailable watcher fails explicitly and preserves owned state."""
         api = FlextPluginApi()
-        tm.ok(api.start_hot_reload([str(tmp_path)]))
-        tm.ok(api.stop_hot_reload())
-        tm.that(api.list_plugins().value, eq=[])
+        payload = m.Plugin.Entity(name="hot-reload-plugin")
+        tm.ok(api.register_plugin(payload))
+        before = payload.model_dump()
+
+        result = (
+            api.start_hot_reload([str(tmp_path)]) if start else api.stop_hot_reload()
+        )
+
+        tm.that(tm.fail(result), has="Hot reload is not implemented")
+        tm.that(api.list_plugins().value, eq=[payload])
+        tm.that(api.fetch_plugin(payload.name).value is payload, truth=True)
+        tm.that(payload.model_dump(), eq=before)
         tm.that(api.list_executions(), eq=[])
