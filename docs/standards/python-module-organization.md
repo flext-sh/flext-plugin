@@ -2,7 +2,7 @@
 
 > **Hot reload status — 2026-12-06:** File watching and automatic reloading are
 > not implemented. Both public lifecycle operations return an explicit failure.
-> Watcher components and configuration below describe design intent. See the
+> References to hot reload below describe design intent. See the
 > [current runtime contract](../development.md#hot-reload-problems).
 
 <!-- TOC START -->
@@ -61,7 +61,8 @@
 FLEXT Plugin implements a **Clean Architecture layered module system** specifically
 designed for dynamic plugin management within the FLEXT ecosystem. This structure
 follows the established patterns from flext-core while adding plugin-specific
-architectural layers for lifecycle management, discovery, and hot-reload capabilities.
+architectural layers for lifecycle management and discovery. Hot reload remains
+planned and unavailable in the current runtime.
 
 ### **Core Design Principles**
 
@@ -1919,7 +1920,7 @@ class EcosystemPluginManager:
 
 ---
 
-**Last Updated**: August 3, 2025 **Target Audience**: FLEXT Plugin developers and
+**Last Updated**: 2026-12-06 **Target Audience**: FLEXT Plugin developers and
 ecosystem contributors **Scope**: Python module organization for plugin system
 development **Version**: 0.12.0-dev → 0.9.9 development guidelines for plugin
 architecture

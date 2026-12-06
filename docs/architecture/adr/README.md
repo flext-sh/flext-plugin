@@ -47,7 +47,7 @@
 
 <!-- TOC END -->
 
-**Framework**: ADR | **Version**: 0.9.0 | **Last Updated**: October 2025
+**Framework**: ADR | **Version**: 0.9.0 | **Last Updated**: 2026-12-06
 
 ---
 

@@ -2,7 +2,7 @@
 
 > **Hot reload status — 2026-12-06:** File watching and automatic reloading are
 > not implemented. Both public lifecycle operations return an explicit failure.
-> Watcher components and configuration below describe design intent. See the
+> References to hot reload below describe design intent. See the
 > [current runtime contract](../development.md#hot-reload-problems).
 
 <!-- TOC START -->
@@ -39,7 +39,7 @@
 
 <!-- TOC END -->
 
-**C4 Model Level 2**: Containers | **Version**: 0.9.0 | **Last Updated**: October 2025
+**C4 Model Level 2**: Containers | **Version**: 0.9.0 | **Last Updated**: 2026-12-06
 
 ---
 

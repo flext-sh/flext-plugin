@@ -18,7 +18,7 @@
 
 <!-- TOC END -->
 
-**Version**: 0.12.0-dev **Last Updated**: 2026-04-14
+**Version**: 0.12.0-dev **Last Updated**: 2026-12-06
 
 ---
 
