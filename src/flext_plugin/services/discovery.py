@@ -47,7 +47,8 @@ class FlextPluginDiscovery:
             logger: Logger for discovery failures.
 
         Returns:
-            The discovered plugin data records.
+            The discovered plugin data records; empty when the selected
+            path is absent at the initial filesystem check.
 
         Raises:
             OSError: If the selected directory cannot be read.
@@ -55,6 +56,10 @@ class FlextPluginDiscovery:
         """
         discovered: MutableSequence[TDiscovery] = []
         try:
+            try:
+                path.stat()
+            except FileNotFoundError:
+                return discovered
             items = tuple(path.iterdir())
         except OSError:
             logger.exception("Failed to discover directory %s", path)
