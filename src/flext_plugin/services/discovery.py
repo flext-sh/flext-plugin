@@ -95,8 +95,8 @@ class FlextPluginDiscovery:
             if result.failure:
                 return r.from_failure(result)
             discovered = result.value
-            if discovered is not None:
-                return r[p.Plugin.DiscoveryData].ok(value=discovered)
+            if discovered:
+                return r[p.Plugin.DiscoveryData].ok(value=discovered[0])
             return r[p.Plugin.DiscoveryData].fail(f"Plugin not found at: {plugin_path}")
         except c.EXC_BROAD_IO_TYPE as error:
             self.logger.exception("Failed to discover plugin at %s", plugin_path)
@@ -159,7 +159,7 @@ class FlextPluginDiscovery:
         self,
         plugin_path: str,
         path_obj: Path,
-    ) -> p.Result[p.Plugin.DiscoveryData | None]:
+    ) -> p.Result[Sequence[p.Plugin.DiscoveryData]]:
         """Discover one plugin from filesystem first, then entry points.
 
         Args:
@@ -167,18 +167,17 @@ class FlextPluginDiscovery:
             path_obj: Resolved filesystem path of the plugin.
 
         Returns:
-            Ok with the first discovery data or ``None`` when no strategy
-            discovers the path, or its original discovery failure.
+            The first nonempty discovery result or original strategy failure.
+            An empty success means no strategy discovered the path.
 
         """
         if path_obj.exists():
-            file_discovered = self._first_discovery(
-                self.FileSystemStrategy(self.logger),
-                plugin_path,
-            )
-            if file_discovered.failure or file_discovered.value is not None:
+            file_discovered = self.FileSystemStrategy(self.logger).discover([
+                plugin_path
+            ])
+            if file_discovered.failure or file_discovered.value:
                 return file_discovered
-        return self._first_discovery(self.EntryPointStrategy(self.logger), plugin_path)
+        return self.EntryPointStrategy(self.logger).discover([plugin_path])
 
     def _discover_unique_plugins(
         self,
@@ -203,29 +202,6 @@ class FlextPluginDiscovery:
                 if data.name not in discovered:
                     discovered[data.name] = data
         return r[MutableMapping[str, p.Plugin.DiscoveryData]].ok(discovered)
-
-    @staticmethod
-    def _first_discovery(
-        strategy: p.Plugin.DiscoveryStrategy,
-        plugin_path: str,
-    ) -> p.Result[p.Plugin.DiscoveryData | None]:
-        """Return the first discovery hit for one strategy.
-
-        Args:
-            strategy: Discovery strategy to run.
-            plugin_path: Path to discover.
-
-        Returns:
-            Ok with the first data record or ``None`` when the strategy
-            finds nothing, or its original discovery failure.
-
-        """
-        result = strategy.discover([plugin_path])
-        if result.failure:
-            return r.from_failure(result)
-        return r[p.Plugin.DiscoveryData | None].ok(
-            result.value[0] if result.value else None,
-        )
 
     class _DiscoveryStrategyBase:
         """Shared base for plugin discovery strategies."""
