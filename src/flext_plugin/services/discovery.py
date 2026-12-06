@@ -47,8 +47,10 @@ class FlextPluginDiscovery:
             logger: Logger for discovery failures.
 
         Returns:
-            The discovered plugin data records; empty when the directory
-            cannot be read.
+            The discovered plugin data records.
+
+        Raises:
+            OSError: If the selected directory cannot be read.
 
         """
         discovered: MutableSequence[TDiscovery] = []
@@ -56,7 +58,7 @@ class FlextPluginDiscovery:
             items = tuple(path.iterdir())
         except OSError:
             logger.exception("Failed to discover directory %s", path)
-            return discovered
+            raise
         for item in items:
             if (
                 item.is_file()
@@ -83,13 +85,16 @@ class FlextPluginDiscovery:
             plugin_path: Path to the plugin.
 
         Returns:
-            Ok with the plugin data, or Fail when the plugin is not
-            found.
+            Ok with the plugin data, or Fail with the discovery error
+            or when the plugin is not found.
 
         """
         try:
             path_obj = Path(plugin_path).expanduser().resolve()
-            discovered = self._discover_existing_or_entry_point(plugin_path, path_obj)
+            result = self._discover_existing_or_entry_point(plugin_path, path_obj)
+            if result.failure:
+                return r.from_failure(result)
+            discovered = result.value
             if discovered is not None:
                 return r[p.Plugin.DiscoveryData].ok(value=discovered)
             return r[p.Plugin.DiscoveryData].fail(f"Plugin not found at: {plugin_path}")
@@ -115,7 +120,10 @@ class FlextPluginDiscovery:
 
         """
         try:
-            discovered = self._discover_unique_plugins(paths)
+            result = self._discover_unique_plugins(paths)
+            if result.failure:
+                return r.from_failure(result)
+            discovered = result.value
             self.logger.info("Discovered %s unique plugins", len(discovered))
             return r[Sequence[p.Plugin.DiscoveryData]].ok(
                 value=list(discovered.values()),
@@ -151,7 +159,7 @@ class FlextPluginDiscovery:
         self,
         plugin_path: str,
         path_obj: Path,
-    ) -> p.Plugin.DiscoveryData | None:
+    ) -> p.Result[p.Plugin.DiscoveryData | None]:
         """Discover one plugin from filesystem first, then entry points.
 
         Args:
@@ -159,8 +167,8 @@ class FlextPluginDiscovery:
             path_obj: Resolved filesystem path of the plugin.
 
         Returns:
-            The discovery data from the first matching strategy, or
-            ``None`` when no strategy discovers the path.
+            Ok with the first discovery data or ``None`` when no strategy
+            discovers the path, or its original discovery failure.
 
         """
         if path_obj.exists():
@@ -168,37 +176,39 @@ class FlextPluginDiscovery:
                 self.FileSystemStrategy(self.logger),
                 plugin_path,
             )
-            if file_discovered is not None:
+            if file_discovered.failure or file_discovered.value is not None:
                 return file_discovered
         return self._first_discovery(self.EntryPointStrategy(self.logger), plugin_path)
 
     def _discover_unique_plugins(
         self,
         paths: Sequence[str],
-    ) -> MutableMapping[str, p.Plugin.DiscoveryData]:
+    ) -> p.Result[MutableMapping[str, p.Plugin.DiscoveryData]]:
         """Discover unique plugins across all configured strategies.
 
         Args:
             paths: Paths to search for plugins.
 
         Returns:
-            Mapping of plugin name to its first discovered data record.
+            Ok with each name's first discovery data record, or the
+            original failure from the first failed strategy.
 
         """
         discovered: MutableMapping[str, p.Plugin.DiscoveryData] = {}
         for strategy in self.strategies:
             result = strategy.discover(paths)
-            if result.success:
-                for data in result.value:
-                    if data.name not in discovered:
-                        discovered[data.name] = data
-        return discovered
+            if result.failure:
+                return r.from_failure(result)
+            for data in result.value:
+                if data.name not in discovered:
+                    discovered[data.name] = data
+        return r[MutableMapping[str, p.Plugin.DiscoveryData]].ok(discovered)
 
     @staticmethod
     def _first_discovery(
         strategy: p.Plugin.DiscoveryStrategy,
         plugin_path: str,
-    ) -> p.Plugin.DiscoveryData | None:
+    ) -> p.Result[p.Plugin.DiscoveryData | None]:
         """Return the first discovery hit for one strategy.
 
         Args:
@@ -206,15 +216,16 @@ class FlextPluginDiscovery:
             plugin_path: Path to discover.
 
         Returns:
-            The first discovered data record, or ``None`` when the
-            strategy finds nothing.
+            Ok with the first data record or ``None`` when the strategy
+            finds nothing, or its original discovery failure.
 
         """
         result = strategy.discover([plugin_path])
-        if result.success and result.value:
-            data: p.Plugin.DiscoveryData = result.value[0]
-            return data
-        return None
+        if result.failure:
+            return r.from_failure(result)
+        return r[p.Plugin.DiscoveryData | None].ok(
+            result.value[0] if result.value else None,
+        )
 
     class _DiscoveryStrategyBase:
         """Shared base for plugin discovery strategies."""
