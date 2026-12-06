@@ -224,7 +224,7 @@ pytest test_plugin.py -v
 
 The proposed hot-reload demo directory is not shipped. There is no watcher server
 to start. Validate the public lifecycle results through the ordinary checks from
-the workspace root:
+the `flext-plugin` project directory inside the workspace:
 
 ```bash
 make check

@@ -228,7 +228,8 @@ Installing Watchdog, changing file permissions, or setting a reload flag does
 not connect a watcher to this facade. Discovery, loading, and execution retain
 their existing public injection contracts.
 
-Run the ordinary contract checks from the workspace root:
+Run the ordinary contract checks from the `flext-plugin` project directory inside
+the workspace:
 
 ```bash
 make check
