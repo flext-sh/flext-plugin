@@ -90,18 +90,9 @@ orchestration.
 
 **Import Pattern**:
 
-```text
+```python
 # Primary entry point for plugin system
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 ```
 
 ### **Core Layer** (`src/flext_plugin/core/`)
@@ -119,17 +110,8 @@ logic.
 
 **Usage Pattern**:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import PluginStatus, PluginType
 
@@ -196,32 +178,23 @@ class CustomPlugin(FlextPlugin):
 
 **Service Pattern**:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginService
 
 
 class PluginWorkflow:
-    def __init__(self, service: FlextPluginService):
+    def __init__(self, service: FlextPluginService) -> None:
         self.service = service
 
     def deploy_plugin(self, plugin_config: dict) -> p.Result[FlextPlugin]:
-        """Complete plugin deployment workflow"""
+        """Complete plugin deployment workflow."""
         return (
             self.service
             .validate_plugin_config(plugin_config)
-            .flat_map(lambda settings: self.service.create_plugin(settings))
-            .flat_map(lambda plugin: self.service.register_plugin(plugin))
+            .flat_map(self.service.create_plugin)
+            .flat_map(self.service.register_plugin)
             .flat_map(lambda plugin: self.service.activate_plugin(plugin.id))
         )
 ```
@@ -242,24 +215,16 @@ management.
 
 **Configuration Pattern**:
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from flext_core import FlextSettings
+
 from flext_plugin import PluginSystemSettings
 
 
 class PluginSystemSettings(FlextSettings):
-    """Plugin system configuration with environment support"""
+    """Plugin system configuration with environment support."""
 
     discovery_paths: t.StringList = ["./plugins", "~/.flext/plugins"]
     hot_reload_enabled: bool = True
@@ -286,18 +251,9 @@ class PluginSystemSettings(FlextSettings):
 
 All plugin-related exports use consistent prefixing to avoid namespace conflicts:
 
-```text
+```python
 # Core plugin patterns
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 FlextPlugin  # Main plugin entity
 FlextPluginModels.Config  # Plugin configuration entity
@@ -321,18 +277,9 @@ FlextPluginReloader  # Hot-reload management
 
 ### **Module-Level Naming**
 
-```text
+```python
 # Core functionality modules
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 types.py  # Plugin types, enums, and result objects
 entities.py  # Domain entities (FlextPlugin, FlextPluginModels.Registry)
@@ -352,18 +299,9 @@ loader.py  # Dynamic plugin loading mechanisms
 
 ### **Plugin Type Naming**
 
-```text
+```python
 # Singer ETL plugin types (Meltano integration)
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 PluginType.TAP  # Data extraction from sources
 PluginType.TARGET  # Data loading to destinations
@@ -393,18 +331,9 @@ PluginType.PROCESSOR  # Data processing components
 
 #### **1. Primary Pattern (Recommended for Ecosystem)**
 
-```text
+```python
 # Import from main package - gets everything needed
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import PluginType, create_flext_plugin, create_flext_plugin_platform
 
@@ -420,18 +349,9 @@ def deploy_plugin():
 
 #### **2. Specific Module Pattern (For Advanced Usage)**
 
-```text
+```python
 # Import from specific modules for clarity
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPlugin, FlextPluginService
 
@@ -442,18 +362,9 @@ plugin = FlextPlugin(name="custom", version="0.9.9")
 
 #### **3. Factory Function Pattern**
 
-```text
+```python
 # Use factory functions for common operations
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import create_flext_plugin
 
@@ -472,18 +383,9 @@ plugin = create_flext_plugin(
 
 ### **Anti-Patterns (Forbidden)**
 
-```text
+```python
 # ❌ Don't import everything
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import *
 
@@ -581,17 +483,8 @@ from flext_plugin import *
 
 ### **Plugin Factory Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import PluginType, create_flext_plugin
 
@@ -624,7 +517,7 @@ def deploy_tap_plugin(settings: dict) -> p.Result[FlextPlugin]:
         .flat_map(
             lambda cfg: create_singer_tap_plugin(cfg["name"], cfg["version"], cfg)
         )
-        .flat_map(lambda plugin: register_plugin(plugin))
+        .flat_map(register_plugin)
         .flat_map(lambda plugin: activate_plugin(plugin.id))
     )
 ```
@@ -730,17 +623,8 @@ class PluginLifecycleManager:
 
 ### **Plugin Discovery Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginDiscoveryService, PluginDiscovery
 
@@ -748,7 +632,7 @@ from flext_plugin import FlextPluginDiscoveryService, PluginDiscovery
 class AdvancedPluginDiscovery:
     """Advanced plugin discovery with filtering and validation."""
 
-    def __init__(self, discovery_service: FlextPluginDiscoveryService):
+    def __init__(self, discovery_service: FlextPluginDiscoveryService) -> None:
         self.discovery_service = discovery_service
         self.core_discovery = PluginDiscovery()
 
@@ -955,17 +839,8 @@ class FlextPlugin(FlextModels.Entity):
 
 ### **Plugin Aggregate Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextPluginRegistry(FlextModels.AggregateRoot):
@@ -1073,17 +948,8 @@ class FlextPluginRegistry(FlextModels.AggregateRoot):
 
 ### **Plugin Value Object Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextPluginMetadata(FlextModels.Value):
@@ -1105,16 +971,19 @@ class FlextPluginMetadata(FlextModels.Value):
     def __post_init__(self):
         """Validate metadata on creation."""
         if not self.description.strip():
-            raise ValueError("Plugin description cannot be empty")
+            msg = "Plugin description cannot be empty"
+            raise ValueError(msg)
 
         if not self.author.strip():
-            raise ValueError("Plugin author cannot be empty")
+            msg = "Plugin author cannot be empty"
+            raise ValueError(msg)
 
         # Validate URLs if provided
         for url_field in ["homepage_url", "repository_url", "documentation_url"]:
             url = getattr(self, url_field)
             if url and not self._is_valid_url(url):
-                raise ValueError(f"Invalid {url_field}: {url}")
+                msg = f"Invalid {url_field}: {url}"
+                raise ValueError(msg)
 
     def has_tag(self, tag: str) -> bool:
         """Check if metadata contains specific tag."""
@@ -1143,13 +1012,15 @@ class FlextPluginConfig(FlextModels.Value):
     def __post_init__(self):
         """Validate configuration on creation."""
         if not isinstance(self.config_data, dict):
-            raise ValueError("Config data must be a dictionary")
+            msg = "Config data must be a dictionary"
+            raise ValueError(msg)
 
         # Validate required configuration keys
         required_keys = self._get_required_keys()
         missing_keys = [key for key in required_keys if key not in self.config_data]
         if missing_keys:
-            raise ValueError(f"Missing required configuration keys: {missing_keys}")
+            msg = f"Missing required configuration keys: {missing_keys}"
+            raise ValueError(msg)
 
     def get_value(self, key: str, default=None):
         """Get configuration value with default fallback."""
@@ -1173,7 +1044,7 @@ class FlextPluginConfig(FlextModels.Value):
         base_required = ["name", "version"]
 
         if self.environment == "production":
-            return base_required + ["log_level", "metrics_enabled"]
+            return [*base_required, "log_level", "metrics_enabled"]
         return base_required
 ```
 
@@ -1183,17 +1054,8 @@ class FlextPluginConfig(FlextModels.Value):
 
 ### **Lazy Plugin Loading**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from functools import cached_property
 
@@ -1201,7 +1063,7 @@ from functools import cached_property
 class LazyPluginLoader:
     """Lazy loading pattern for plugin resources."""
 
-    def __init__(self, plugin_config: dict):
+    def __init__(self, plugin_config: dict) -> None:
         self.plugin_config = plugin_config
         self._loaded_modules: dict = {}
 
@@ -1226,9 +1088,7 @@ class LazyPluginLoader:
     @cached_property
     def plugin_class(self) -> p.Result[type]:
         """Lazy load plugin class."""
-        return self.plugin_module.flat_map(
-            lambda module: self._extract_plugin_class(module)
-        )
+        return self.plugin_module.flat_map(self._extract_plugin_class)
 
     def create_instance(self, *args, **kwargs) -> p.Result[FlextPlugin]:
         """Create plugin instance with lazy loading."""
@@ -1264,17 +1124,8 @@ class LazyPluginLoader:
 
 ### **Plugin Caching Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import json
 from functools import wraps
@@ -1283,7 +1134,7 @@ from functools import wraps
 class PluginCache:
     """Plugin-aware caching system."""
 
-    def __init__(self, max_size: int = 1000, ttl: int = 3600):
+    def __init__(self, max_size: int = 1000, ttl: int = 3600) -> None:
         self.max_size = max_size
         self.ttl = ttl
         self._cache: dict[str, dict] = {}
@@ -1382,7 +1233,6 @@ plugin_cache = PluginCache()
 def execute_plugin_cached(plugin_id: str, settings: dict) -> p.Result[t.JsonValue]:
     """Execute plugin with caching."""
     # Actual plugin execution logic
-    pass
 ```
 
 ---
@@ -1391,18 +1241,9 @@ def execute_plugin_cached(plugin_id: str, settings: dict) -> p.Result[t.JsonValu
 
 ### **Type Annotation Requirements**
 
-```text
+```python
 # ✅ Complete type annotations for plugin interfaces
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import typing
 
@@ -1428,7 +1269,7 @@ T = typing.TypeVar("T")
 U = typing.TypeVar("U")
 
 
-def process_plugin_data(
+def process_plugin_data[T, U](
     plugin: PluginInterface,
     data: dict,
     transformer: collections.abc.Callable[[dict], T],
@@ -1533,22 +1374,12 @@ def bad_plugin_operation(plugin: FlextPlugin) -> None:
 
 ### **Plugin Documentation Standards**
 
-````text
+````python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class DataProcessorPlugin(FlextPlugin):
-    """
-    Data processing plugin with comprehensive business logic.
+    """Data processing plugin with comprehensive business logic.
 
     This plugin implements advanced data processing capabilities for the FLEXT
     platform, supporting multiple data formats and transformation pipelines.
@@ -1583,10 +1414,10 @@ class DataProcessorPlugin(FlextPlugin):
                 "deduplicate": false
             }
         }
-```
+    ```
 
-```text
-Example:
+    ```text
+    Example:
     >>> settings = FlextPluginModels.Config({
     ...     "batch_size": 500,
     ...     "formats": ["json"],
@@ -1597,23 +1428,25 @@ Example:
     >>> if result.success:
     ...     print(f"Processed {len(result.value)} records")
 
-Singer Integration:
+    Singer Integration:
     When used as a Singer transform, the plugin automatically adapts
     to Singer message format and provides schema evolution capabilities:
 
     >>> # As Singer transform in Meltano
     >>> meltano run tap-source transform-data-processor target-destination
 
-Performance:
+    Performance:
     - Processes up to 10,000 records/second in batch mode
     - Memory usage scales linearly with batch size
     - Supports horizontal scaling through plugin instances
 
-See Also:
+    See Also:
     - FlextPlugin: Base plugin class documentation
     - FlextPluginModels.Config: Configuration pattern documentation
     - Singer Integration Guide: docs/guides/singer-integration.md
-"""
+
+    """
+
 
 def __init__(
     self,
@@ -1621,8 +1454,7 @@ def __init__(
     metadata: (FlextPluginModels.Metadata | None) = None,
     **kwargs,
 ) -> None:
-    """
-    Initialize data processor plugin with configuration.
+    """Initialize data processor plugin with configuration.
 
     Args:
         settings: Plugin-specific configuration with processing parameters.
@@ -1645,6 +1477,7 @@ def __init__(
         ...     "formats": ["json", "parquet"],
         ... })
         >>> plugin = DataProcessorPlugin(settings=settings)
+
     """
     super().__init__(
         name="data-processor",
@@ -1654,9 +1487,9 @@ def __init__(
         **kwargs,
     )
 
+
 def execute(self, data: dict) -> p.Result[dict]:
-    """
-    Execute data processing pipeline on input data.
+    """Execute data processing pipeline on input data.
 
     Processes input data through configurable transformation pipeline,
     applying format-specific parsers, validation rules, and business
@@ -1715,6 +1548,7 @@ def execute(self, data: dict) -> p.Result[dict]:
         ...     stats = result.value["statistics"]
         ...     print(f"Processed {stats['records_processed']} records")
         ...     print(f"Processing time: {stats['processing_time']}s")
+
     """
     # Implementation follows...
 ````
@@ -1767,18 +1601,9 @@ def execute(self, data: dict) -> p.Result[dict]:
 
 ### **Cross-Project Plugin Standards**
 
-```text
+```python
 # ✅ Standard plugin creation across ecosystem projects
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import PluginType, create_flext_plugin
 
@@ -1824,20 +1649,12 @@ class OracleCustomPlugin:  # Creates ecosystem fragmentation
 
 ### **Plugin Configuration Integration**
 
-```text
+```python
 # ✅ Extend plugin configuration patterns consistently
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from flext_core import FlextSettings
+
 from flext_plugin import PluginSystemSettings
 
 

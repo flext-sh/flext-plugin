@@ -573,18 +573,9 @@ make audit # Dependency and security audit
 
 #### **Security Monitoring**
 
-```text
+```python
 # Security event monitoring
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginSecurityMonitor
 

@@ -211,18 +211,9 @@ Rel(flext_service, kubernetes, "Deploys to", "Orchestration platform")
 
 #### **Core ↔ CLI Communication**
 
-```text
+```python
 # CLI imports and uses Core APIs
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginApi
 
@@ -232,18 +223,9 @@ result = api.discover_plugins(["./plugins"])
 
 #### **Core ↔ API Communication** (Planned)
 
-```text
+```python
 # REST API delegates to Core
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginPlatform
 
@@ -504,26 +486,17 @@ CMD ["uvicorn", "flext_plugin.api:app", "--host", "0.0.0.0", "--port", "8000"]
 
 ### FLEXT Plugin Core API
 
-```text
+```python
 # Primary interface for all plugin operations
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginApi
 
 
 async def run() -> None:
     api = FlextPluginApi()
-    plugins = await api.discover_plugins(["./plugins"])
-    result = await api.execute_plugin("plugin-name", context)
+    await api.discover_plugins(["./plugins"])
+    await api.execute_plugin("plugin-name", context)
 ```
 
 ### FLEXT Plugin CLI Interface

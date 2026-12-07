@@ -72,17 +72,8 @@ python -c "import flext_plugin; u.Cli.print(f'FLEXT Plugin v{flext_plugin.__vers
 
 Create a file called `hello_plugin.py`:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import PluginType, create_flext_plugin
 
@@ -117,22 +108,13 @@ Valid: True
 
 Create `platform_example.py`:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import PluginType, create_flext_plugin, create_flext_plugin_platform
 
 
-def main():
+def main() -> None:
     # Create plugin platform
     platform = create_flext_plugin_platform(settings={"debug": True})
 
@@ -333,22 +315,13 @@ Cleaning up greeting-generator...
 
 FLEXT Plugin can automatically discover plugins in directories:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginDiscoveryService
 
 
-def discover_plugins():
+def discover_plugins() -> None:
     """Discover plugins in current directory."""
     discovery = FlextPluginDiscoveryService()
 
@@ -372,17 +345,8 @@ run(discover_plugins())
 
 Create `test_greeting_plugin.py`:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import pytest
 from custom_plugin import GreetingPlugin
@@ -405,18 +369,18 @@ class TestGreetingPlugin:
         yield platform
         platform.shutdown()
 
-    def test_plugin_creation(self, plugin):
+    def test_plugin_creation(self, plugin) -> None:
         """Test plugin creation."""
         tm.that(plugin.name, eq="greeting-generator")
         tm.that(plugin.plugin_version, eq="0.9.9")
         assert plugin.is_valid()
 
-    def test_plugin_initialization(self, plugin):
+    def test_plugin_initialization(self, plugin) -> None:
         """Test plugin initialization."""
         result = plugin.initialize()
         tm.ok(result.success)
 
-    def test_greeting_generation(self, plugin):
+    def test_greeting_generation(self, plugin) -> None:
         """Test greeting generation."""
         plugin.initialize()
         plugin.activate()
@@ -431,7 +395,7 @@ class TestGreetingPlugin:
         tm.ok(result.success)
         assert result.value["greeting"] == "¡Hola, Test!"
 
-    def test_platform_integration(self, platform, plugin):
+    def test_platform_integration(self, platform, plugin) -> None:
         """Test plugin integration with platform."""
         # Register plugin
         register_result = platform.register_plugin(plugin)
@@ -469,22 +433,13 @@ python test_greeting_plugin.py
 For development, you can enable hot reload to automatically reload plugins when files
 change:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import create_flext_plugin_platform, enable_hot_reload
 
 
-def development_server():
+def development_server() -> None:
     """Development server with hot reload."""
     # Enable hot reload
     enable_hot_reload(
@@ -555,18 +510,9 @@ pip install --force-reinstall flext-plugin
 
 **Plugin Not Activating**
 
-```text
+```python
 # Check plugin status and validation
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 print(f"Plugin valid: {plugin.is_valid()}")
 print(f"Plugin status: {plugin.status}")

@@ -274,17 +274,8 @@ Rel(flext_plugin, github, "Hosts repositories on", "CI/CD pipelines")
 
 #### **Plugin Developer API**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginPlatform
 
@@ -298,17 +289,8 @@ async def run() -> None:
 
 #### **Application Integration API**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginApi
 
@@ -316,8 +298,8 @@ from flext_plugin import FlextPluginApi
 async def run() -> None:
     # Unified plugin management
     api = FlextPluginApi()
-    plugins = await api.discover_plugins(["./plugins"])
-    result = await api.execute_plugin("plugin-name", context)
+    await api.discover_plugins(["./plugins"])
+    await api.execute_plugin("plugin-name", context)
 ```
 
 ### External System Contracts

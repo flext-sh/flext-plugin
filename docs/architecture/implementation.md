@@ -55,18 +55,9 @@ recommendations based on the established Clean Architecture foundation.
 
 #### **Domain Layer Implementation**
 
-```text
+```python
 # flext_plugin/entities.py - Domain entities with business rules
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextPluginModels:
@@ -130,18 +121,9 @@ class FlextPluginModels:
 
 #### **Application Layer Implementation**
 
-```text
+```python
 # flext_plugin/services.py - Application services
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginModels
 
@@ -216,18 +198,9 @@ class FlextPluginServices:
 
 #### **Infrastructure Layer Implementation**
 
-```text
+```python
 # flext_plugin/discovery.py - Infrastructure adapters
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from pathlib import Path
 
@@ -239,9 +212,7 @@ class FlextPluginDiscovery:
         self.container = container
         self.logger = container.resolve("logger").unwrap()
 
-    async def discover_plugins(
-        self, paths: t.StringList
-    ) -> p.Result[list[t.JsonDict]]:
+    async def discover_plugins(self, paths: t.StringList) -> p.Result[list[t.JsonDict]]:
         """Discover plugins from file system."""
         try:
             discovered_plugins = []
@@ -250,7 +221,7 @@ class FlextPluginDiscovery:
                 path = Path(path_str)
 
                 if not path.exists():
-                    self.logger.warning(f"Plugin path does not exist: {path}")
+                    self.logger.warning("Plugin path does not exist: %s", path)
                     continue
 
                 # Scan for plugin files
@@ -263,8 +234,8 @@ class FlextPluginDiscovery:
                         if plugin_config:
                             discovered_plugins.append(plugin_config)
                     except Exception as e:
-                        self.logger.error(
-                            f"Failed to parse plugin file {plugin_file}: {e}"
+                        self.logger.exception(
+                            "Failed to parse plugin file %s: %s", plugin_file, e
                         )
                         continue
 
@@ -284,15 +255,17 @@ class FlextPluginDiscovery:
                 plugin_files.append(path)
         else:
             # Recursive scan
-            for file_path in path.rglob("*"):
-                if file_path.is_file() and self._is_plugin_file(file_path):
-                    plugin_files.append(file_path)
+            plugin_files.extend(
+                file_path
+                for file_path in path.rglob("*")
+                if file_path.is_file() and self._is_plugin_file(file_path)
+            )
 
         return plugin_files
 
     def _is_plugin_file(self, file_path: Path) -> bool:
         """Check if file is a valid plugin file."""
-        if file_path.suffix.lower() not in [".py", ".json", ".yaml", ".yml"]:
+        if file_path.suffix.lower() not in {".py", ".json", ".yaml", ".yml"}:
             return False
 
         # Additional validation logic...
@@ -303,12 +276,12 @@ class FlextPluginDiscovery:
         try:
             if file_path.suffix.lower() == ".py":
                 return self._parse_python_plugin(file_path)
-            if file_path.suffix.lower() in [".json"]:
+            if file_path.suffix.lower() == ".json":
                 return self._parse_json_plugin(file_path)
-            if file_path.suffix.lower() in [".yaml", ".yml"]:
+            if file_path.suffix.lower() in {".yaml", ".yml"}:
                 return self._parse_yaml_plugin(file_path)
         except Exception as e:
-            self.logger.error(f"Failed to parse {file_path}: {e}")
+            self.logger.exception("Failed to parse %s: %s", file_path, e)
 
         return None
 ```
@@ -317,18 +290,9 @@ class FlextPluginDiscovery:
 
 #### **Protocol Definitions**
 
-```text
+```python
 # flext_plugin/protocols.py - Structural typing protocols
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import typing
 
@@ -388,18 +352,9 @@ class FlextPluginProtocols:
 
 #### **Protocol Implementation**
 
-```text
+```python
 # Example protocol implementation
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_plugin import FlextPluginProtocols
 
@@ -407,9 +362,7 @@ from flext_plugin import FlextPluginProtocols
 class FilePluginDiscovery(FlextPluginProtocols.PluginDiscovery):
     """Concrete implementation of plugin discovery protocol."""
 
-    async def discover_plugins(
-        self, paths: t.StringList
-    ) -> p.Result[list[t.JsonDict]]:
+    async def discover_plugins(self, paths: t.StringList) -> p.Result[list[t.JsonDict]]:
         """File-based plugin discovery implementation."""
         # Implementation details...
         return r.ok([])
@@ -419,18 +372,9 @@ class FilePluginDiscovery(FlextPluginProtocols.PluginDiscovery):
 
 #### **r[T] Error Handling**
 
-```text
+```python
 # Railway pattern throughout the system
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 async def process_plugins_workflow(
@@ -441,10 +385,10 @@ async def process_plugins_workflow(
     return (
         self
         ._validate_plugin_names(plugin_names)
-        .flat_map(lambda names: self._load_plugins(names))
-        .flat_map(lambda plugins: self._validate_plugins(plugins))
-        .flat_map(lambda plugins: self._execute_plugins(plugins))
-        .map(lambda results: self._format_results(results))
+        .flat_map(self._load_plugins)
+        .flat_map(self._validate_plugins)
+        .flat_map(self._execute_plugins)
+        .map(self._format_results)
     )
 
 
@@ -482,17 +426,8 @@ async def _load_plugins(
 
 #### **Domain Entity Testing**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # tests/unit/test_entities.py
 from flext_plugin import FlextPluginModels
@@ -501,7 +436,7 @@ from flext_plugin import FlextPluginModels
 class TestPluginEntity:
     """Test plugin domain entity business rules."""
 
-    def test_plugin_creation_success(self):
+    def test_plugin_creation_success(self) -> None:
         """Test successful plugin creation."""
         plugin = FlextPluginModels.Plugin.create(
             name="test-plugin", plugin_version="1.0.0", settings={"type": "extension"}
@@ -511,7 +446,7 @@ class TestPluginEntity:
         tm.that(plugin.plugin_version, eq="1.0.0")
         tm.that(plugin.status, eq=PluginStatus.INACTIVE)
 
-    def test_plugin_validation_business_rules(self):
+    def test_plugin_validation_business_rules(self) -> None:
         """Test plugin business rule validation."""
         # Valid plugin
         plugin = FlextPluginModels.Plugin.create(
@@ -528,7 +463,7 @@ class TestPluginEntity:
         tm.fail(result)
         assert "name cannot be empty" in result.error
 
-    def test_plugin_activation_workflow(self):
+    def test_plugin_activation_workflow(self) -> None:
         """Test plugin activation business workflow."""
         plugin = FlextPluginModels.Plugin.create(
             name="test-plugin", plugin_version="1.0.0", settings={"type": "extension"}
@@ -550,18 +485,9 @@ class TestPluginEntity:
 
 #### **Application Service Testing**
 
-```text
+```python
 # tests/unit/test_services.py
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from unittest.mock import AsyncMock, MagicMock
 
@@ -586,7 +512,7 @@ class TestPluginServices:
         return FlextPluginServices(mock_container)
 
     @pytest.mark.asyncio
-    async def test_discover_plugins_success(self, plugin_service):
+    async def test_discover_plugins_success(self, plugin_service) -> None:
         """Test successful plugin discovery."""
         # Mock discovery protocol
         mock_discovery = AsyncMock()
@@ -610,7 +536,7 @@ class TestPluginServices:
         tm.that(plugins[0].plugin_version, eq="1.0.0")
 
     @pytest.mark.asyncio
-    async def test_discover_plugins_validation_failure(self, plugin_service):
+    async def test_discover_plugins_validation_failure(self, plugin_service) -> None:
         """Test plugin discovery with validation failure."""
         # Mock discovery returning invalid plugin
         mock_discovery = AsyncMock()
@@ -633,18 +559,9 @@ class TestPluginServices:
 
 #### **End-to-End Plugin Lifecycle Testing**
 
-```text
+```python
 # tests/integration/test_plugin_lifecycle.py
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import pytest
 
@@ -658,8 +575,7 @@ class TestPluginLifecycle:
     async def platform(self):
         """Real plugin platform instance."""
         container = FlextContainer()
-        platform = FlextPluginPlatform(container)
-        yield platform
+        return FlextPluginPlatform(container)
         # Cleanup if needed
 
     @pytest.fixture
@@ -688,7 +604,7 @@ def create_plugin():
         return plugin_dir
 
     @pytest.mark.asyncio
-    async def test_complete_plugin_lifecycle(self, platform, temp_plugin_dir):
+    async def test_complete_plugin_lifecycle(self, platform, temp_plugin_dir) -> None:
         """Test complete plugin lifecycle from discovery to execution."""
         # 1. Discover plugins
         discovery_result = await platform.discover_plugins([str(temp_plugin_dir)])
@@ -740,9 +656,9 @@ def create_plugin():
 
 #### **Module Structure Template**
 
-```text
+```python
 # Template for FLEXT single-class-per-module pattern
-"""Module: flext_plugin/[module_name].py
+"""Module: flext_plugin/[module_name].py.
 
 Description: [Brief module description]
 
@@ -751,15 +667,6 @@ License: MIT
 """
 
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import typing
 
@@ -806,7 +713,7 @@ class FlextPlugin[ModuleName]:
             return r.ok(result)
 
         except Exception as e:
-            self.logger.exception(f"Method execution failed: {param}")
+            self.logger.exception("Method execution failed: %s", param)
             return r.fail(f"Execution error: {e!s}")
 
     # Private helper methods
@@ -847,18 +754,9 @@ __all__: list[str] = ["FlextPlugin[ModuleName]"]
 
 #### **Railway Pattern Throughout**
 
-```text
+```python
 # Railway pattern for complex operations
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 async def complex_operation(
@@ -868,10 +766,10 @@ async def complex_operation(
     return (
         self
         ._validate_input(input_data)
-        .flat_map(lambda data: self._enrich_data(data))
-        .flat_map(lambda data: self._process_data(data))
-        .flat_map(lambda data: self._validate_output(data))
-        .map(lambda data: self._format_output(data))
+        .flat_map(self._enrich_data)
+        .flat_map(self._process_data)
+        .flat_map(self._validate_output)
+        .map(self._format_output)
         .map_error(lambda error: self._handle_error(error, input_data))
     )
 
@@ -892,20 +790,11 @@ def _handle_error(self, error: str, input_data: FlextPluginTypes.ComplexInput) -
 
 #### **Pydantic Configuration Pattern**
 
-```text
+```python
 # flext_plugin/settings.py
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
-from flext_core import m, p, t, u
+from flext_core import m, t, u
 
 
 class FlextPluginSettings(m.BaseModel):
@@ -940,20 +829,18 @@ class FlextPluginSettings(m.BaseModel):
     def validate_plugin_paths(cls, paths: t.StringList) -> t.StringList:
         """Validate plugin paths exist or are valid."""
         for path in paths:
-            if not (
-                path.startswith("./") or path.startswith("~/") or path.startswith("/")
-            ):
-                raise ValueError(f"Invalid plugin path format: {path}")
+            if not (path.startswith(("./", "~/", "/"))):
+                msg = f"Invalid plugin path format: {path}"
+                raise ValueError(msg)
         return paths
 
     def get_plugin_paths(self) -> t.StringList:
         """Get resolved plugin paths."""
-        import os
         from pathlib import Path
 
         resolved_paths = []
         for path in self.plugin_paths:
-            resolved = os.path.expanduser(path)
+            resolved = Path(path).expanduser()
             if Path(resolved).exists() or path.startswith("./"):
                 resolved_paths.append(resolved)
 
@@ -961,7 +848,7 @@ class FlextPluginSettings(m.BaseModel):
 
     def is_security_enabled(self) -> bool:
         """Check if security features are enabled."""
-        return self.security_level in ["MEDIUM", "HIGH"]
+        return self.security_level in {"MEDIUM", "HIGH"}
 
     def is_monitoring_enabled(self) -> bool:
         """Check if monitoring features are enabled."""
@@ -1085,24 +972,15 @@ spec:
 
 #### **Health Checks Implementation**
 
-```text
+```python
 # flext_plugin/health.py
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextPluginHealth:
     """Health check implementation for FLEXT Plugin system."""
 
-    def __init__(self, platform: FlextPluginPlatform):
+    def __init__(self, platform: FlextPluginPlatform) -> None:
         self.platform = platform
 
     async def check_overall_health(self) -> p.Result[t.JsonDict]:
@@ -1192,18 +1070,9 @@ class FlextPluginHealth:
 
 #### **Multi-Level Caching**
 
-```text
+```python
 # flext_plugin/cache.py
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import asyncio
 from datetime import datetime, timedelta
@@ -1212,7 +1081,7 @@ from datetime import datetime, timedelta
 class FlextPluginCache:
     """Multi-level caching for plugin system performance."""
 
-    def __init__(self, max_memory_items: int = 1000, ttl_seconds: int = 3600):
+    def __init__(self, max_memory_items: int = 1000, ttl_seconds: int = 3600) -> None:
         self.memory_cache: dict[str, t.JsonDict] = {}
         self.max_memory_items = max_memory_items
         self.ttl_seconds = ttl_seconds
@@ -1258,18 +1127,9 @@ class FlextPluginCache:
 
 #### **Concurrent Plugin Operations**
 
-```text
+```python
 # flext_plugin/executor.py
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -1280,7 +1140,7 @@ from flext_plugin import FlextPluginModels
 class FlextPluginExecutor:
     """Asynchronous plugin execution with concurrency control."""
 
-    def __init__(self, max_concurrent: int = 10, thread_pool_size: int = 4):
+    def __init__(self, max_concurrent: int = 10, thread_pool_size: int = 4) -> None:
         self.max_concurrent = max_concurrent
         self.semaphore = asyncio.Semaphore(max_concurrent)
         self.executor = ThreadPoolExecutor(max_workers=thread_pool_size)

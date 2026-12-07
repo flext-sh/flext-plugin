@@ -72,21 +72,12 @@ flext-plugin follows Clean Architecture principles with clear separation of conc
 
 #### FlextPlugin
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextPlugin(FlextModels.Entity):
-    """Core plugin entity with business rules"""
+    """Core plugin entity with business rules."""
 
     name: str
     plugin_version: str
@@ -94,29 +85,20 @@ class FlextPlugin(FlextModels.Entity):
     settings: dict
 
     def activate(self) -> bool:
-        """Business rule: Plugin must be loaded before activation"""
+        """Business rule: Plugin must be loaded before activation."""
 
     def validate_business_rules(self) -> p.Result[bool]:
-        """Domain validation logic"""
+        """Domain validation logic."""
 ```
 
 #### FlextPluginModels.Config
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextPluginConfig(FlextModels.Entity):
-    """Plugin configuration with validation"""
+    """Plugin configuration with validation."""
 
     name: str
     version: str
@@ -138,33 +120,26 @@ Plugin-specific business logic that doesn't belong to a single entity.
 
 Coordinates all plugin operations:
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Sequence
 
 
 class FlextPluginPlatform:
-    """Main facade for plugin system"""
+    """Main facade for plugin system."""
 
-    def __init__(self, container: FlextContainer | None = None):
+    def __init__(self, container: FlextContainer | None = None) -> None:
         self.container = container or FlextContainer()
         self._setup_services()
 
     def load_plugin(self, plugin: FlextPluginModels.Entity) -> p.Result[bool]:
-        """Coordinate plugin loading across services"""
+        """Coordinate plugin loading across services."""
 
     def discover_plugins(
         self, path: str
     ) -> p.Result[Sequence[FlextPluginModels.Entity]]:
-        """Coordinate plugin discovery"""
+        """Coordinate plugin discovery."""
 ```
 
 ### Application Services
@@ -181,48 +156,32 @@ class FlextPluginPlatform:
 
 #### File System Discovery
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Sequence
 
 
 class FileSystemPluginDiscovery:
-    """Discovers plugins from file system"""
+    """Discovers plugins from file system."""
 
     def scan_directory(self, path: str) -> p.Result[Sequence[PluginInfo]]:
-        """Scan directory for plugin files"""
+        """Scan directory for plugin files."""
 ```
 
 #### Watchdog Integration
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from collections.abc import Callable
 
 
 class WatchdogHotReload:
-    """File system monitoring for hot reload"""
+    """File system monitoring for hot reload."""
 
-    def watch_directory(self, path: str, callback: Callable):
-        """Monitor directory for changes"""
+    def watch_directory(self, path: str, callback: Callable) -> None:
+        """Monitor directory for changes."""
 ```
 
 ---
@@ -260,21 +219,12 @@ def load_plugin(self, plugin: FlextPluginModels.Entity) -> p.Result[bool]:
 
 Uses FlextContainer for service management:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 def _setup_services(self) -> None:
-    """Register services in DI container"""
+    """Register services in DI container."""
     self.container.bind("plugin_service", FlextPluginService(container=self.container))
 ```
 
@@ -282,24 +232,15 @@ def _setup_services(self) -> None:
 
 Plugins can implement Singer tap/target patterns:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class SingerTapPlugin(FlextPlugin):
-    """Plugin implementing Singer tap protocol"""
+    """Plugin implementing Singer tap protocol."""
 
     def create_tap(self) -> SingerTap:
-        """Create Singer tap instance"""
+        """Create Singer tap instance."""
 ```
 
 ---
