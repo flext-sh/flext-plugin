@@ -1,5 +1,10 @@
 # Component Architecture (C4 Level 3)
 
+> **Hot reload status — 2026-12-06:** File watching and automatic reloading are
+> not implemented. Both public lifecycle operations return an explicit failure.
+> References to hot reload below describe design intent. See the
+> [current runtime contract](../development.md#hot-reload-problems).
+
 <!-- TOC START -->
 
 - [🏗️ Component Architecture Overview](#component-architecture-overview)
@@ -29,7 +34,7 @@
 
 <!-- TOC END -->
 
-**C4 Model Level 3**: Components | **Version**: 0.9.0 | **Last Updated**: October 2025
+**C4 Model Level 3**: Components | **Version**: 0.9.0 | **Last Updated**: 2026-12-06
 
 ---
 
@@ -323,7 +328,8 @@ Rel(error_hierarchy, domain_types, "Uses", "Exception types")
 
 #### **Hot Reload Manager** (Infrastructure Adapter)
 
-- **Purpose**: File system monitoring and hot reload functionality
+- **Purpose**: Planned file system monitoring and hot reload functionality
+- **Runtime status**: Unimplemented; start and stop return explicit failures.
 - **Responsibilities**:
   - Monitor plugin directories for changes
   - Detect file modifications, additions, deletions
@@ -485,7 +491,7 @@ content = adapter.read_file(path)  # External system access
 
 - **File Discovery**: < 100ms for 1000 files
 - **Plugin Loading**: < 50ms per plugin
-- **Hot Reload Detection**: < 10ms change detection
+- **Hot Reload Detection**: Design target < 10 ms; unimplemented and unmeasured here
 
 ### Reliability Characteristics
 

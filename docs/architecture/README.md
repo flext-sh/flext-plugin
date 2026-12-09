@@ -1,5 +1,10 @@
 # FLEXT Plugin System Architecture Documentation
 
+> **Hot reload status — 2026-12-06:** File watching and automatic reloading are
+> not implemented. Both public lifecycle operations return an explicit failure.
+> References to hot reload below describe design intent. See the
+> [current runtime contract](../development.md#hot-reload-problems).
+
 <!-- TOC START -->
 
 - [📋 Documentation Structure](#documentation-structure)
@@ -34,8 +39,8 @@
 
 <!-- TOC END -->
 
-**Framework**: C4 Model + Arc42 + ADRs | **Version**: 0.9.0 | **Last Updated**: October
-2025
+**Framework**: C4 Model + Arc42 + ADRs | **Version**: 0.9.0 | **Last Updated**:
+2026-12-06
 
 ---
 
@@ -194,7 +199,7 @@ Alternatives: [Other options considered]
 - ✅ Clean Architecture implementation
 - ✅ FLEXT ecosystem integration
 - ✅ File-based plugin discovery
-- ✅ Hot reload capabilities
+- Hot reload is unavailable; start and stop return an explicit failure.
 
 ### Version 0.12.0-dev (Next)
 

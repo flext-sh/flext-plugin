@@ -1,5 +1,10 @@
 # System Context (C4 Level 1)
 
+> **Hot reload status — 2026-12-06:** File watching and automatic reloading are
+> not implemented. Both public lifecycle operations return an explicit failure.
+> References to hot reload below describe design intent. See the
+> [current runtime contract](../development.md#hot-reload-problems).
+
 <!-- TOC START -->
 
 - [🎯 System Context Overview](#system-context-overview)
@@ -32,8 +37,8 @@
 
 <!-- TOC END -->
 
-**C4 Model Level 1**: System Context | **Version**: 0.9.0 | **Last Updated**: October
-2025
+**C4 Model Level 1**: System Context | **Version**: 0.9.0 | **Last Updated**:
+2026-12-06
 
 ---
 
@@ -41,8 +46,8 @@
 
 FLEXT Plugin is a **production-ready enterprise plugin management system** that serves
 as the **extensibility foundation** for the entire FLEXT ecosystem. It provides
-comprehensive plugin lifecycle management with hot-reload capabilities, security
-validation, and Clean Architecture patterns.
+comprehensive plugin lifecycle management, security validation, and Clean
+Architecture patterns. Hot reload and file monitoring remain planned capabilities.
 
 ### System Mission
 
@@ -220,7 +225,7 @@ Rel(flext_plugin, github, "Hosts repositories on", "CI/CD pipelines")
 - Plugin discovery, loading, and lifecycle management
 - Plugin execution and context management
 - Plugin validation and security checks
-- Hot reload and file monitoring capabilities
+- Planned hot reload and file monitoring; unavailable in the current runtime.
 
 **FLEXT Ecosystem Integration**:
 
@@ -440,7 +445,7 @@ async def run() -> None:
 - ✅ Production-ready plugin management
 - ✅ File-based plugin discovery
 - ✅ FLEXT ecosystem integration
-- ✅ Hot reload capabilities
+- Hot reload is unavailable; start and stop return an explicit failure.
 
 ### Version 0.10.0 (Next)
 

@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from flext_plugin.services import FlextPluginDiscovery
 from tests import (
     FlextPluginApi,
+    FlextPluginDiscovery,
     FlextPluginPlatform,
     FlextPluginSettings,
     c,
@@ -163,9 +163,18 @@ class TestsFlextPluginApi:
 
     @staticmethod
     def test_discovery_failure_does_not_create_entries(tmp_path: Path) -> None:
-        """Propagate adapter failure rather than returning an empty success."""
-        api = FlextPluginApi(discovery=u.Tests.FailingDiscovery())
-        tm.fail(api.discover_plugins([str(tmp_path / "missing")]))
+        """Keep the real file validation failure and leave the registry empty."""
+        plugin_file = tmp_path / "invalid.name.py"
+        plugin_file.write_text('"""Invalid plugin identifier."""\n', encoding="utf-8")
+        api = FlextPluginApi(discovery=FlextPluginDiscovery())
+
+        result = api.discover_plugins([str(plugin_file)])
+
+        tm.fail(result)
+        exception = result.exception
+        assert isinstance(exception, c.ValidationError)
+        tm.that(exception.errors()[0]["loc"], eq=("name",))
+        tm.that(exception.errors()[0]["input"], eq=plugin_file.stem)
         tm.that(api.list_plugins().value, eq=[])
 
     @staticmethod

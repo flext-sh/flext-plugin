@@ -314,27 +314,27 @@ class FlextPluginPlatform:
 
         @staticmethod
         def start_hot_reload(paths: Sequence[str]) -> p.Result[bool]:
-            """Preserve the existing hot-reload lifecycle contract.
+            """Report that the platform has no hot-reload implementation.
 
             Args:
-                paths: File system paths to monitor for hot-reload changes.
+                paths: Requested watch paths; no watcher is started.
 
             Returns:
-                A result indicating the success of starting hot-reload.
+                An explicit capability failure without changing platform state.
 
             """
             _ = paths
-            return r[bool].ok(value=True)
+            return r[bool].fail("Hot reload is not implemented")
 
         @staticmethod
         def stop_hot_reload() -> p.Result[bool]:
-            """Preserve the existing hot-reload lifecycle contract.
+            """Report that the platform has no hot-reload implementation.
 
             Returns:
-                A result indicating the success of stopping hot-reload.
+                An explicit capability failure without changing platform state.
 
             """
-            return r[bool].ok(value=True)
+            return r[bool].fail("Hot reload is not implemented")
 
 
 __all__: list[str] = ["FlextPluginPlatform"]
