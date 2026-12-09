@@ -466,52 +466,30 @@ python test_greeting_plugin.py
 
 ## Development with Hot Reload
 
-For development, you can enable hot reload to automatically reload plugins when files
-change:
+The current package does not implement file watching or automatic reloading.
+Both public lifecycle methods return an explicit capability failure. Inspect that
+result before announcing a development watcher:
 
 ```text
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Sequence
 
-from flext_plugin import create_flext_plugin_platform, enable_hot_reload
+from flext_plugin import FlextPluginApi
 
 
-def development_server():
-    """Development server with hot reload."""
-    # Enable hot reload
-    enable_hot_reload(
-        watch_paths=["./"],  # Watch current directory
-        reload_on_change=True,
-    )
-
-    # Create platform
-    platform = create_flext_plugin_platform(
-        settings={"hot_reload": True, "debug": True}
-    )
-
-    print("🔥 Hot reload enabled!")
-    print("Modify plugin files to see live updates...")
-    print("Press Ctrl+C to stop")
-
-    try:
-        # Keep server running
-        while True:
-            sleep(1)
-    except KeyboardInterrupt:
-        print("\nShutting down development server...")
-        platform.shutdown()
+def report_hot_reload_status(paths: Sequence[str]) -> None:
+    """Report the public lifecycle results without assuming a watcher exists."""
+    api = FlextPluginApi()
+    started = api.start_hot_reload(paths)
+    if started.failure:
+        print(started.error)
+    stopped = api.stop_hot_reload()
+    if stopped.failure:
+        print(stopped.error)
 
 
-# Run development server
-run(development_server())
+report_hot_reload_status(["./"])
 ```
 
 ## Quality Gates
@@ -578,12 +556,13 @@ plugin.activate()
 
 **Hot Reload Not Working**
 
-```bash
-# Ensure watchdog is installed
-pip install watchdog
+`Hot reload is not implemented` reports an unavailable capability, not a missing
+Watchdog installation or a directory-permission failure. See the
+[development contract](../development.md#hot-reload-problems).
 
-# Check file permissions in watch directory
-ls -la ./
+```bash
+make check
+make tests
 ```
 
 ### Getting Help

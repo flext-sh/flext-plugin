@@ -1,5 +1,10 @@
 # Architecture Decision Log
 
+> **Hot reload revalidation — 2026-12-06:** The historical decisions below retain
+> their design context. The current package has no watcher implementation; both
+> public lifecycle operations return an explicit failure. See the
+> [runtime contract](../../development.md#hot-reload-problems).
+
 <!-- TOC START -->
 
 - [📊 Decision Log Overview](#decision-log-overview)
@@ -32,7 +37,7 @@
 <!-- TOC END -->
 
 **Chronological Record of Architectural Decisions** | **Version**: 0.9.0 | **Last
-Updated**: October 2025
+Updated**: 2026-12-06
 
 ---
 
