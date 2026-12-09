@@ -44,7 +44,7 @@ class FlextPluginDiscovery:
             path: Directory to scan recursively for ``*.py`` files.
             discover_file: Callable producing discovery data for one
                 candidate file, or ``None`` to skip it.
-            logger: Logger for discovery failures.
+            logger: Logger forwarded to recursive scans.
 
         Returns:
             The discovered plugin data records; empty when the selected
@@ -56,14 +56,10 @@ class FlextPluginDiscovery:
         """
         discovered: MutableSequence[TDiscovery] = []
         try:
-            try:
-                path.stat()
-            except FileNotFoundError:
-                return discovered
-            items = tuple(path.iterdir())
-        except OSError:
-            logger.exception("Failed to discover directory %s", path)
-            raise
+            path.stat()
+        except FileNotFoundError:
+            return discovered
+        items = tuple(path.iterdir())
         for item in items:
             if (
                 item.is_file()
@@ -104,7 +100,6 @@ class FlextPluginDiscovery:
                 return r[p.Plugin.DiscoveryData].ok(value=discovered[0])
             return r[p.Plugin.DiscoveryData].fail(f"Plugin not found at: {plugin_path}")
         except c.EXC_BROAD_IO_TYPE as error:
-            self.logger.exception("Failed to discover plugin at %s", plugin_path)
             return r[p.Plugin.DiscoveryData].fail(
                 f"Discovery error: {error!s}",
                 exception=error,
@@ -129,18 +124,18 @@ class FlextPluginDiscovery:
             if result.failure:
                 return r.from_failure(result)
             discovered = result.value
-            self.logger.info("Discovered %s unique plugins", len(discovered))
+            u.info("Discovered %s unique plugins", len(discovered))
             return r[Sequence[p.Plugin.DiscoveryData]].ok(
                 value=list(discovered.values()),
             )
         except c.EXC_BROAD_IO_TYPE as error:
-            self.logger.exception("Plugin discovery failed")
             return r[Sequence[p.Plugin.DiscoveryData]].fail(
                 f"Discovery error: {error!s}",
                 exception=error,
             )
 
-    def validate_plugin(self, plugin_data: p.Plugin.DiscoveryData) -> p.Result[bool]:
+    @staticmethod
+    def validate_plugin(plugin_data: p.Plugin.DiscoveryData) -> p.Result[bool]:
         """Validate discovered plugin data.
 
         Pydantic automatically validates on model creation.
@@ -154,10 +149,9 @@ class FlextPluginDiscovery:
 
         """
         try:
-            self.logger.debug("Plugin validation passed: %s", plugin_data.name)
+            u.debug("Plugin validation passed: %s", plugin_data.name)
             return r[bool].ok(value=True)
         except c.EXC_BROAD_IO_TYPE as error:
-            self.logger.exception("Plugin validation failed")
             return r[bool].fail(f"Validation error: {error!s}", exception=error)
 
     def _discover_existing_or_entry_point(
@@ -239,13 +233,12 @@ class FlextPluginDiscovery:
             """
             try:
                 discovered = self._discover_paths(paths)
-                self.logger.info(
+                u.info(
                     "File system discovery found %s plugins",
                     len(discovered),
                 )
                 return r[Sequence[p.Plugin.DiscoveryData]].ok(value=discovered)
             except c.EXC_BROAD_IO_TYPE as error:
-                self.logger.exception("File system discovery failed")
                 return r[Sequence[p.Plugin.DiscoveryData]].fail(
                     f"File discovery error: {error!s}",
                     exception=error,
@@ -308,11 +301,11 @@ class FlextPluginDiscovery:
 
             """
             if not path_str.strip():
-                self.logger.debug("Skipping blank plugin discovery path")
+                u.debug("Skipping blank plugin discovery path")
                 return ()
             path = Path(path_str).expanduser().resolve()
             if not path.exists():
-                self.logger.warning("Path does not exist: %s", path_str)
+                u.warning("Path does not exist: %s", path_str)
                 return ()
             if path.is_file():
                 data = self._discover_file(path)
@@ -359,13 +352,12 @@ class FlextPluginDiscovery:
             _ = paths
             try:
                 discovered = self._discover_entry_points()
-                self.logger.info(
+                u.info(
                     "Entry point discovery found %s plugins",
                     len(discovered),
                 )
                 return r[Sequence[p.Plugin.DiscoveryData]].ok(value=discovered)
             except c.EXC_BROAD_IO_TYPE as error:
-                self.logger.exception("Entry point discovery failed")
                 return r[Sequence[p.Plugin.DiscoveryData]].fail(
                     f"Entry point discovery error: {error!s}",
                     exception=error,
