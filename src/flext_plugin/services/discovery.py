@@ -50,8 +50,9 @@ class FlextPluginDiscovery:
             The discovered plugin data records; empty when the selected
             path is absent at the initial filesystem check.
 
-        Raises:
-            OSError: If the selected directory cannot be read.
+        Notes:
+            An ``OSError`` reading a directory is propagated to the caller
+            instead of being masked as an empty result.
 
         """
         discovered: MutableSequence[TDiscovery] = []
