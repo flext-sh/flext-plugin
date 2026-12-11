@@ -10,7 +10,8 @@ from __future__ import annotations
 from typing import ClassVar
 
 from flext_cli import FlextCliSettings
-from flext_core import u, FlextSettings, m, t
+from flext_core import FlextSettings, t
+from pydantic_settings import SettingsConfigDict
 
 
 class FlextPluginSettings(FlextCliSettings, FlextSettings):
