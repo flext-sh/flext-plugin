@@ -216,7 +216,7 @@ class TestsFlextPluginDomainPorts:
         logger: p.Logger,
         tmp_path: Path,
     ) -> None:
-        """An unreadable/missing directory yields an empty result, not a raise."""
+        """An initially missing directory yields an empty result."""
         discovered = FlextPluginDiscovery.discover_python_plugins_in_directory(
             tmp_path / "does-not-exist",
             TestsFlextPluginDomainPorts._stem,

@@ -14,8 +14,7 @@ import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from flext_plugin.services import FlextPluginDiscovery
-from tests import c, tm, u
+from tests import FlextPluginDiscovery, c, tm, u
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -165,6 +164,36 @@ class TestsFlextPluginDiscovery:
         tm.that(data.name, eq="alpha_plugin")
         tm.that(data.discovery_type, eq=c.Plugin.DiscoveryTypeLiteral.FILE)
 
+    @staticmethod
+    @c.Tests.MARK.parametrize("discovery_mode", ["single", "multiple"])
+    def test_discovery_preserves_native_file_validation_failure(
+        discovery: FlextPluginDiscovery,
+        tmp_path: Path,
+        discovery_mode: str,
+    ) -> None:
+        """Preserve native error details when a selected file is invalid."""
+        plugin_file = tmp_path / "invalid.name.py"
+        plugin_file.write_text('"""Invalid plugin identifier."""\n', encoding="utf-8")
+        native = FlextPluginDiscovery.FileSystemStrategy(
+            u.fetch_logger(__name__),
+        ).discover([str(plugin_file)])
+        tm.fail(native)
+
+        result = (
+            discovery.discover_plugin(str(plugin_file))
+            if discovery_mode == "single"
+            else discovery.discover_plugins([str(plugin_file)])
+        )
+
+        tm.fail(result)
+        tm.that(result.error, eq=native.error)
+        tm.that(result.error_code, eq=native.error_code)
+        tm.that(result.error_data, eq=native.error_data)
+        exception = result.exception
+        assert isinstance(exception, c.ValidationError)
+        tm.that(exception.errors()[0]["loc"], eq=("name",))
+        tm.that(exception.errors()[0]["input"], eq=plugin_file.stem)
+
     # ------------------------------------------------------------------ #
     # validate_plugin                                                     #
     # ------------------------------------------------------------------ #
@@ -208,3 +237,18 @@ class TestsFlextPluginDiscovery:
         tm.that(set(results), eq=frozenset({"alpha_plugin", "beta_plugin"}))
         tm.that(seen, lacks="_private.py")
         tm.that(seen, lacks="readme.txt")
+
+    @staticmethod
+    def test_directory_scan_preserves_native_path_error(tmp_path: Path) -> None:
+        """A selected file cannot become a successful empty directory scan."""
+        plugin_file = tmp_path / "valid_plugin.py"
+        plugin_file.write_text('"""Real plugin file."""\n', encoding="utf-8")
+
+        with u.Tests.raises(NotADirectoryError) as failure:
+            FlextPluginDiscovery.discover_python_plugins_in_directory(
+                plugin_file,
+                Path.read_text,
+                u.fetch_logger(__name__),
+            )
+
+        tm.that(failure.value.filename, eq=str(plugin_file))
