@@ -15,11 +15,7 @@ if TYPE_CHECKING:
     from flext_plugin.services.discovery import FlextPluginDiscovery
 
 
-__all__: tuple[str, ...] = ("FlextPluginDiscovery",)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {"FlextPluginDiscovery": ".discovery"}
+__all__ = ("FlextPluginDiscovery",)
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextPluginDiscovery": ".discovery"},
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
