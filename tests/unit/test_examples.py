@@ -47,10 +47,13 @@ class TestsFlextPluginExamples:
         args: tuple[str, ...],
     ) -> None:
         """Each example exits 0 and emits no traceback to stderr."""
-        result = u.Cli.run_raw(
+        result = u.Cli.run(
             [sys.executable, "-m", module, *args],
-            cwd=_examples_dir().parent,
-            options=m.Cli.ProcessOptions(remove_env_keys=("PYTHONPATH",)),
+            m.Cli.RunRequest(
+                cwd=_examples_dir().parent,
+                remove_env_keys=("PYTHONPATH",),
+                check=False,
+            ),
         )
 
         tm.ok(result)
@@ -62,9 +65,9 @@ class TestsFlextPluginExamples:
     def test_unknown_example_path_fails_with_nonzero_exit() -> None:
         """Running a non-existent example surfaces a failure, not silent success."""
         missing_path = _examples_dir() / "does_not_exist.py"
-        result = u.Cli.run_raw(
+        result = u.Cli.run(
             [sys.executable, str(missing_path)],
-            cwd=_examples_dir().parent,
+            m.Cli.RunRequest(cwd=_examples_dir().parent, check=False),
         )
 
         tm.ok(result)
@@ -73,7 +76,7 @@ class TestsFlextPluginExamples:
     @staticmethod
     def test_docker_integration_reports_service_connectivity() -> None:
         """With connection testing, the docker example prints a connectivity report."""
-        result = u.Cli.run_raw(
+        result = u.Cli.run(
             [
                 sys.executable,
                 "-m",
@@ -81,8 +84,11 @@ class TestsFlextPluginExamples:
                 "run",
                 "--test-connections",
             ],
-            cwd=_examples_dir().parent,
-            options=m.Cli.ProcessOptions(remove_env_keys=("PYTHONPATH",)),
+            m.Cli.RunRequest(
+                cwd=_examples_dir().parent,
+                remove_env_keys=("PYTHONPATH",),
+                check=False,
+            ),
         )
 
         tm.ok(result)
