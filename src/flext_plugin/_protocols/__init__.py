@@ -17,24 +17,15 @@ if TYPE_CHECKING:
     from flext_plugin._protocols.plugin import FlextPluginProtocolsPlugin
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextPluginProtocolsBase": ".base",
+    "FlextPluginProtocolsPlatform": ".platform",
+    "FlextPluginProtocolsPlugin": ".plugin",
+}
+__all__ = (
     "FlextPluginProtocolsBase",
     "FlextPluginProtocolsPlatform",
     "FlextPluginProtocolsPlugin",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextPluginProtocolsBase": ".base",
-        "FlextPluginProtocolsPlatform": ".platform",
-        "FlextPluginProtocolsPlugin": ".plugin",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextPluginProtocolsBase",
-        "FlextPluginProtocolsPlatform",
-        "FlextPluginProtocolsPlugin",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

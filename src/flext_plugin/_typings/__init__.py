@@ -16,12 +16,10 @@ if TYPE_CHECKING:
     from flext_plugin._typings.events import FlextPluginTypingsEvents
 
 
-__all__: tuple[str, ...] = ("FlextPluginTypingsBase", "FlextPluginTypingsEvents")
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextPluginTypingsBase": ".base",
+    "FlextPluginTypingsEvents": ".events",
+}
+__all__ = ("FlextPluginTypingsBase", "FlextPluginTypingsEvents")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextPluginTypingsBase": ".base", "FlextPluginTypingsEvents": ".events"},
-    public_exports=__all__,
-    deferred_members=("FlextPluginTypingsEvents",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

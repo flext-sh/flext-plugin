@@ -18,22 +18,17 @@ if TYPE_CHECKING:
     from flext_plugin._constants.plugin import FlextPluginConstantsPlugin
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextPluginConstantsApi": ".api",
+    "FlextPluginConstantsBase": ".base",
+    "FlextPluginConstantsConfig": ".config",
+    "FlextPluginConstantsPlugin": ".plugin",
+}
+__all__ = (
     "FlextPluginConstantsApi",
     "FlextPluginConstantsBase",
     "FlextPluginConstantsConfig",
     "FlextPluginConstantsPlugin",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextPluginConstantsApi": ".api",
-        "FlextPluginConstantsBase": ".base",
-        "FlextPluginConstantsConfig": ".config",
-        "FlextPluginConstantsPlugin": ".plugin",
-    },
-    public_exports=__all__,
-    deferred_members=("FlextPluginConstantsPlugin",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
