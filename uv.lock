@@ -420,7 +420,7 @@ dependencies = [
 [[package]]
 name = "flext-core"
 version = "0.12.1"
-source = { git = "https://github.com/flext-sh/flext-core.git?rev=0.12.0-dev#e4a02ee8f5c28793ef2e1610129b621a4c3d4318" }
+source = { git = "https://github.com/flext-sh/flext-core.git?rev=0.12.0-dev#a140686a41e57e537fffb5d65f1e0eb872fd2ec9" }
 dependencies = [
     { name = "annotated-types" },
     { name = "packaging" },
