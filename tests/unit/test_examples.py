@@ -50,9 +50,9 @@ class TestsFlextPluginExamples:
         result = u.Cli.run(
             [sys.executable, "-m", module, *args],
             m.Cli.RunRequest(
-                check=False,
                 cwd=_examples_dir().parent,
-                **dict(m.Cli.ProcessOptions(remove_env_keys=("PYTHONPATH",))),
+                remove_env_keys=("PYTHONPATH",),
+                check=False,
             ),
         )
 
@@ -67,7 +67,7 @@ class TestsFlextPluginExamples:
         missing_path = _examples_dir() / "does_not_exist.py"
         result = u.Cli.run(
             [sys.executable, str(missing_path)],
-            m.Cli.RunRequest(check=False, cwd=_examples_dir().parent),
+            m.Cli.RunRequest(cwd=_examples_dir().parent, check=False),
         )
 
         tm.ok(result)
@@ -85,9 +85,9 @@ class TestsFlextPluginExamples:
                 "--test-connections",
             ],
             m.Cli.RunRequest(
-                check=False,
                 cwd=_examples_dir().parent,
-                **dict(m.Cli.ProcessOptions(remove_env_keys=("PYTHONPATH",))),
+                remove_env_keys=("PYTHONPATH",),
+                check=False,
             ),
         )
 
