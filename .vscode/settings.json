@@ -13,8 +13,6 @@
   "files.autoSave": "afterDelay",
   "files.exclude": {
     "**/*.bak": true,
-    "**/*.bkp": true,
-    "**/*.bkp.*": true,
     "**/*.egg-info": true,
     "**/*.orig": true,
     "**/*.rej": true,
@@ -61,8 +59,6 @@
   },
   "files.watcherExclude": {
     "**/*.bak": true,
-    "**/*.bkp": true,
-    "**/*.bkp.*": true,
     "**/*.egg-info/**": true,
     "**/*.orig": true,
     "**/*.rej": true,
@@ -125,7 +121,7 @@
     "-m",
     "mypy"
   ],
-  "pyrefly.lspPath": "../.venv/bin/pyrefly",
+  "pyrefly.lspPath": "${workspaceFolder}/../.venv/bin/pyrefly",
   "python-envs.workspaceSearchPaths": [
     "./.venv"
   ],
@@ -190,8 +186,6 @@
   ],
   "search.exclude": {
     "**/*.bak": true,
-    "**/*.bkp": true,
-    "**/*.bkp.*": true,
     "**/*.egg-info": true,
     "**/*.orig": true,
     "**/*.rej": true,
