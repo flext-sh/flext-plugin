@@ -18,26 +18,17 @@ if TYPE_CHECKING:
     from flext_plugin._utilities.plugin_platform import FlextPluginPlatform
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextPluginImplementations": ".implementations",
+    "FlextPluginPlatform": ".plugin_platform",
+    "FlextPluginUtilitiesBase": ".base",
+    "FlextPluginUtilitiesMetadata": ".metadata",
+}
+__all__ = (
     "FlextPluginImplementations",
     "FlextPluginPlatform",
     "FlextPluginUtilitiesBase",
     "FlextPluginUtilitiesMetadata",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextPluginImplementations": ".implementations",
-        "FlextPluginPlatform": ".plugin_platform",
-        "FlextPluginUtilitiesBase": ".base",
-        "FlextPluginUtilitiesMetadata": ".metadata",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextPluginImplementations",
-        "FlextPluginPlatform",
-        "FlextPluginUtilitiesMetadata",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
