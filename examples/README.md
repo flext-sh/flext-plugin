@@ -240,6 +240,7 @@ from __future__ import annotations
 
 from flext_plugin import FlextPlugin, PluginStatus, PluginType
 
+
 class ExamplePlugin(FlextPlugin):
     """Template for creating custom plugins."""
 
@@ -260,7 +261,7 @@ class ExamplePlugin(FlextPlugin):
         try:
             # Setup plugin resources
             self._setup_resources()
-            return r[bool].ok(value=True)=True)
+            return r[bool].ok(value=True)
         except Exception as e:
             return r[bool].fail(f"Initialization failed: {e}")
 
@@ -282,7 +283,7 @@ class ExamplePlugin(FlextPlugin):
         """Cleanup plugin resources."""
         try:
             self._cleanup_resources()
-            return r[bool].ok(value=True)=True)
+            return r[bool].ok(value=True)
         except Exception as e:
             return r[bool].fail(f"Cleanup failed: {e}")
 
@@ -427,6 +428,7 @@ Proper resource cleanup in plugin lifecycle:
 ```python
 from __future__ import annotations
 
+
 def cleanup(self) -> p.Result[bool]:
     """Cleanup with error handling."""
     try:
@@ -437,7 +439,7 @@ def cleanup(self) -> p.Result[bool]:
             for file_path in self._temp_files:
                 os.unlink(file_path)
 
-        return r[bool].ok(value=True)=True)
+        return r[bool].ok(value=True)
     except Exception as e:
         return r[bool].fail(f"Cleanup failed: {e}")
 ```

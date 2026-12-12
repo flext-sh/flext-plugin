@@ -10,8 +10,7 @@ from __future__ import annotations
 from typing import ClassVar
 
 from flext_cli import FlextCliSettings
-from flext_core import FlextSettings, t
-from pydantic_settings import SettingsConfigDict
+from flext_core import FlextSettings, FlextSettingsConfig, t
 
 
 class FlextPluginSettings(FlextCliSettings, FlextSettings):
@@ -22,12 +21,14 @@ class FlextPluginSettings(FlextCliSettings, FlextSettings):
 
     """
 
-    # Why: pydantic_settings is owned by flext-core; route SettingsConfigDict
-    # through the m facade instead of importing the third-party package
-    # directly (ENFORCE-070).
-    model_config: ClassVar[t.SettingsConfigDict] = SettingsConfigDict(
-        env_prefix="FLEXT_PLUGIN_",
-        extra="ignore",
+    # Why: pydantic_settings is owned by flext-core; build SettingsConfigDict
+    # through the public FlextSettingsConfig entry instead of importing the
+    # third-party package directly (ENFORCE-070).
+    model_config: ClassVar[t.SettingsConfigDict] = (
+        FlextSettingsConfig.SettingsConfigDict(
+            env_prefix="FLEXT_PLUGIN_",
+            extra="ignore",
+        )
     )
 
 

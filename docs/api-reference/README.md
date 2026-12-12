@@ -27,8 +27,8 @@ This section is generated from public exports and real docstrings.
 
 ## Surface Summary
 
-- Primary facades: `FlextPluginApi`, `FlextPluginCli`, `FlextPluginConfig`,
-  `FlextPluginConstants`, `FlextPluginModels`, `FlextPluginModelsConfig` (+7 more)
+- Primary facades: `FlextPluginVersion`, `FlextPluginConfig`, `FlextPluginSettings`,
+  `FlextPluginApi`, `FlextPluginServiceBase`, `FlextPluginCli` (+7 more)
 - Generated module pages: `9`
 
 Back to [project docs](../index.md).

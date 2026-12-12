@@ -35,7 +35,29 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "ExamplesFlextPluginConstants": ".constants",
+    "ExamplesFlextPluginModels": ".models",
+    "ExamplesFlextPluginProtocols": ".protocols",
+    "ExamplesFlextPluginTypes": ".typings",
+    "ExamplesFlextPluginUtilities": ".utilities",
+    "c": "flext_plugin",
+    "config": "flext_plugin",
+    "d": "flext_plugin",
+    "e": "flext_plugin",
+    "h": "flext_plugin",
+    "m": "flext_plugin",
+    "main": "flext_plugin",
+    "p": "flext_plugin",
+    "plugin": "flext_plugin",
+    "r": "flext_plugin",
+    "s": "flext_plugin",
+    "settings": "flext_plugin",
+    "t": "flext_plugin",
+    "u": ".utilities",
+    "x": "flext_plugin",
+}
+__all__ = (
     "ExamplesFlextPluginConstants",
     "ExamplesFlextPluginModels",
     "ExamplesFlextPluginProtocols",
@@ -58,30 +80,4 @@ __all__: tuple[str, ...] = (
     "x",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "ExamplesFlextPluginConstants": ".constants",
-        "ExamplesFlextPluginModels": ".models",
-        "ExamplesFlextPluginProtocols": ".protocols",
-        "ExamplesFlextPluginTypes": ".typings",
-        "ExamplesFlextPluginUtilities": ".utilities",
-        "c": "flext_plugin",
-        "config": "flext_plugin",
-        "d": "flext_plugin",
-        "e": "flext_plugin",
-        "h": "flext_plugin",
-        "m": "flext_plugin",
-        "main": "flext_plugin",
-        "p": "flext_plugin",
-        "plugin": "flext_plugin",
-        "r": "flext_plugin",
-        "s": "flext_plugin",
-        "settings": "flext_plugin",
-        "t": "flext_plugin",
-        "u": ".utilities",
-        "x": "flext_plugin",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
