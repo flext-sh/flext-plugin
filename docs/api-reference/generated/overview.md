@@ -18,14 +18,13 @@
   Python Modules, Typing :: Typed
 - Project class: `domain`
 - Keywords: `architecture`, `enterprise`, `extensions`, `flext`, `plugins`, `typed`
-- Main facades: `FlextPluginApi`, `FlextPluginCli`, `FlextPluginConfig`,
-  `FlextPluginConstants`, `FlextPluginModels`, `FlextPluginModelsConfig`,
-  `FlextPluginPlatform`, `FlextPluginProtocols` (+5 more)
-- Alias exports: `c`, `d`, `e`, `h`, `m`, `p`, `r`, `s`, `t`, `u`, `x`
-- Public symbol exports: `FlextPluginApi`, `FlextPluginCli`, `FlextPluginConfig`,
-  `FlextPluginConstants`, `FlextPluginModels`, `FlextPluginModelsConfig`,
-  `FlextPluginPlatform`, `FlextPluginProtocols`, `FlextPluginServiceBase`,
-  `FlextPluginSettings` (+7 more)
+- Main facades: `FlextPluginVersion`, `FlextPluginConfig`, `FlextPluginSettings`,
+  `FlextPluginApi`, `FlextPluginServiceBase`, `FlextPluginCli`,
+  `FlextPluginModelsConfig`, `FlextPluginConstants` (+5 more)
+- Alias exports: `s`, `c`, `m`, `p`, `t`, `u`, `d`, `e`, `h`, `r`, `x`
+- Public symbol exports: `FlextPluginVersion`, `FlextPluginConfig`, `config`,
+  `FlextPluginSettings`, `settings`, `FlextPluginApi`, `plugin`,
+  `FlextPluginServiceBase`, `FlextPluginCli`, `main` (+7 more)
 - Exported module shortcuts: *none*
 - Generated module pages: `9`
 

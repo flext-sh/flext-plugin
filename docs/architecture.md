@@ -257,7 +257,7 @@ from collections.abc import (
 def load_plugin(self, plugin: FlextPluginModels.Entity) -> p.Result[bool]:
     try:
         # Plugin loading logic
-        return r[bool].ok(value=True)=True)
+        return r[bool].ok(value=True)
     except Exception as e:
         return r[bool].fail(f"Loading failed: {e}")
 ```
