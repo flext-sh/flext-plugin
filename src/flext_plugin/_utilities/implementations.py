@@ -212,17 +212,18 @@ class FlextPluginImplementations:
             return r[t.JsonMapping].ok(payload)
 
         @staticmethod
-        def get_execution_status(_execution_id: str) -> p.Result[str]:
+        def get_execution_status(execution_id: str) -> p.Result[str]:
             """Every execution through this executor completes.
 
             Args:
-                _execution_id: Identifier of the execution to inspect;
+                execution_id: Identifier of the execution to inspect;
                     unused because every execution completes.
 
             Returns:
                 Ok with the ``completed`` status.
 
             """
+            _ = execution_id
             return r[str].ok("completed")
 
         @staticmethod
@@ -236,17 +237,18 @@ class FlextPluginImplementations:
             return []
 
         @staticmethod
-        def stop_execution(_execution_id: str) -> p.Result[bool]:
+        def stop_execution(execution_id: str) -> p.Result[bool]:
             """Stop is always a no-op success for completed executions.
 
             Args:
-                _execution_id: Identifier of the execution to stop;
+                execution_id: Identifier of the execution to stop;
                     unused because executions complete immediately.
 
             Returns:
                 Ok with ``True``.
 
             """
+            _ = execution_id
             return r[bool].ok(value=True)
 
     class FailingExecutor:
@@ -272,17 +274,18 @@ class FlextPluginImplementations:
             return r[t.JsonMapping].fail("exec error")
 
         @staticmethod
-        def get_execution_status(_execution_id: str) -> p.Result[str]:
+        def get_execution_status(execution_id: str) -> p.Result[str]:
             """Every execution through this executor fails.
 
             Args:
-                _execution_id: Identifier of the execution to inspect;
+                execution_id: Identifier of the execution to inspect;
                     unused because every execution fails.
 
             Returns:
                 Ok with the ``failed`` status.
 
             """
+            _ = execution_id
             return r[str].ok("failed")
 
         @staticmethod
@@ -296,17 +299,18 @@ class FlextPluginImplementations:
             return []
 
         @staticmethod
-        def stop_execution(_execution_id: str) -> p.Result[bool]:
+        def stop_execution(execution_id: str) -> p.Result[bool]:
             """Stop is always a no-op success for failed executions.
 
             Args:
-                _execution_id: Identifier of the execution to stop;
+                execution_id: Identifier of the execution to stop;
                     unused because executions fail immediately.
 
             Returns:
                 Ok with ``True``.
 
             """
+            _ = execution_id
             return r[bool].ok(value=True)
 
     class FailingDiscovery:

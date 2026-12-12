@@ -135,8 +135,8 @@ class TestsFlextPluginApi:
         """Collaborators remain excluded from serialization and schema."""
         api = FlextPluginApi(
             discovery=FlextPluginDiscovery(),
-            loader=u.Tests.FilePluginLoader(),
-            executor=u.Tests.EchoExecutor(),
+            loader=u.Plugin.FilePluginLoader(),
+            executor=u.Plugin.EchoExecutor(),
         )
         dumped = api.model_dump()
         schema = u.json_mapping_adapter().validate_python(api.model_json_schema())
@@ -182,7 +182,7 @@ class TestsFlextPluginApi:
         """Loaded metadata and the original registered payload remain available."""
         plugin_file = tmp_path / "loaded.py"
         plugin_file.write_text('"""Real loadable plugin."""\n', encoding="utf-8")
-        loader = u.Tests.FilePluginLoader()
+        loader = u.Plugin.FilePluginLoader()
         api = FlextPluginApi(loader=loader)
         payload = tm.ok(api.load_plugin(str(plugin_file)))
         tm.that(payload.name, eq=plugin_file.stem)
@@ -194,7 +194,7 @@ class TestsFlextPluginApi:
     @staticmethod
     def test_loader_failure_does_not_create_entries(tmp_path: Path) -> None:
         """A missing real file fails without leaving an entry in the registry."""
-        api = FlextPluginApi(loader=u.Tests.FilePluginLoader())
+        api = FlextPluginApi(loader=u.Plugin.FilePluginLoader())
         tm.fail(api.load_plugin(str(tmp_path / "missing.py")))
         tm.that(api.list_plugins().value, eq=[])
 
@@ -203,7 +203,7 @@ class TestsFlextPluginApi:
         """Loading another object under an owned name cannot replace its metadata."""
         plugin_file = tmp_path / "existing.py"
         plugin_file.write_text('"""Conflicting plugin file."""\n', encoding="utf-8")
-        api = FlextPluginApi(loader=u.Tests.FilePluginLoader())
+        api = FlextPluginApi(loader=u.Plugin.FilePluginLoader())
         original = m.Plugin.Entity(name=plugin_file.stem, metadata={"origin": "caller"})
         tm.ok(api.register_plugin(original))
         tm.fail(api.load_plugin(str(plugin_file)))
