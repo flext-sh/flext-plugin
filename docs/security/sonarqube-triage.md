@@ -245,7 +245,7 @@ padrão.
 
 **Local**: `src/flext_plugin/utilities.py:59` · **Effort**: 2min
 
-> Rename this field "Discovery" to match the regular expression ^[\_a-z][_a-z0-9]\*$.
+> Rename this field "Discovery" to match the regular expression `^[_a-z][_a-z0-9]*$`.
 
 ```text
        55              "__import__",
@@ -265,7 +265,7 @@ padrão.
 
 **Local**: `src/flext_plugin/utilities.py:60` · **Effort**: 2min
 
-> Rename this field "Platform" to match the regular expression ^[\_a-z][_a-z0-9]\*$.
+> Rename this field "Platform" to match the regular expression `^[_a-z][_a-z0-9]*$`.
 
 ```text
        56              "subprocess",
