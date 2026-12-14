@@ -6,7 +6,10 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, tm
+import flext_infra
+
+import tests
+from tests import c
 
 
 class TestsFlextPluginConstantsUnit:
@@ -23,11 +26,11 @@ class TestsFlextPluginConstantsUnit:
             c.Plugin.ALL_PLUGIN_TYPES,
         )
         for category in categories:
-            tm.that(category, is_=frozenset)
-            tm.that(len(category) > 0, truth=True)
+            tests.tm.that(category, is_=frozenset)
+            tests.tm.that(len(category) > 0, truth=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("category", "expected_values"),
         [
             (c.Plugin.SINGER_PLUGIN_TYPES, {"tap", "target", "transform"}),
@@ -58,7 +61,9 @@ class TestsFlextPluginConstantsUnit:
         expected_values: set[str],
     ) -> None:
         """Each category contains exactly its documented plugin type values."""
-        tm.that({member.value for member in category}, eq=frozenset(expected_values))
+        tests.tm.that(
+            {member.value for member in category}, eq=frozenset(expected_values)
+        )
 
     @staticmethod
     def test_all_types_is_disjoint_union_of_categories() -> None:
@@ -69,15 +74,15 @@ class TestsFlextPluginConstantsUnit:
         utility = c.Plugin.UTILITY_PLUGIN_TYPES
 
         union = singer | arch | integration | utility
-        tm.that(union, eq=c.Plugin.ALL_PLUGIN_TYPES)
+        tests.tm.that(union, eq=c.Plugin.ALL_PLUGIN_TYPES)
         # A disjoint union preserves total cardinality (no overlap, no loss).
-        tm.that(
+        tests.tm.that(
             len(union),
             eq=len(singer) + len(arch) + len(integration) + len(utility),
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("left", "right"),
         [
             (c.Plugin.SINGER_PLUGIN_TYPES, c.Plugin.ARCHITECTURE_PLUGIN_TYPES),
@@ -93,11 +98,11 @@ class TestsFlextPluginConstantsUnit:
         right: frozenset[c.Plugin.Type],
     ) -> None:
         """No plugin type belongs to more than one category."""
-        tm.that(left.isdisjoint(right), truth=True)
-        tm.that(left.issubset(c.Plugin.ALL_PLUGIN_TYPES), truth=True)
-        tm.that(right.issubset(c.Plugin.ALL_PLUGIN_TYPES), truth=True)
+        tests.tm.that(left.isdisjoint(right), truth=True)
+        tests.tm.that(left.issubset(c.Plugin.ALL_PLUGIN_TYPES), truth=True)
+        tests.tm.that(right.issubset(c.Plugin.ALL_PLUGIN_TYPES), truth=True)
 
     @staticmethod
     def test_file_constants_removed_from_contract() -> None:
         """The legacy file-extension constant namespace is no longer exposed."""
-        tm.fail(hasattr(c.Plugin, "Files"))
+        tests.tm.fail(hasattr(c.Plugin, "Files"))

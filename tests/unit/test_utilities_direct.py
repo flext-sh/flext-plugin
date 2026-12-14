@@ -11,7 +11,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests import c, tm, u
+import flext_infra
+
+import tests
 
 
 class TestsFlextPluginUtilities:
@@ -20,10 +22,10 @@ class TestsFlextPluginUtilities:
     @staticmethod
     def test_discover_plugins_fails_for_missing_directory() -> None:
         """discover_plugins() fails when the directory does not exist."""
-        result = u.Plugin.discover_plugin_metadata("/definitely/not/a/real/path")
+        result = tests.u.Plugin.discover_plugin_metadata("/definitely/not/a/real/path")
 
-        tm.ok(result.failure)
-        tm.that((result.error or "").lower(), has="does not exist")
+        tests.tm.ok(result.failure)
+        tests.tm.that((result.error or "").lower(), has="does not exist")
 
     @staticmethod
     def test_discover_plugins_finds_python_files(tmp_path: Path) -> None:
@@ -33,13 +35,13 @@ class TestsFlextPluginUtilities:
             encoding="utf-8",
         )
 
-        result = u.Plugin.discover_plugin_metadata(tmp_path)
+        result = tests.u.Plugin.discover_plugin_metadata(tmp_path)
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         metadata_list = list(result.unwrap())
-        tm.that(len(metadata_list), eq=1)
-        tm.that(metadata_list[0].name, eq="alpha_plugin")
-        tm.that(metadata_list[0].version, eq="2.0.0")
+        tests.tm.that(len(metadata_list), eq=1)
+        tests.tm.that(metadata_list[0].name, eq="alpha_plugin")
+        tests.tm.that(metadata_list[0].version, eq="2.0.0")
 
     @staticmethod
     def test_discover_plugins_skips_private_files(tmp_path: Path) -> None:
@@ -47,22 +49,22 @@ class TestsFlextPluginUtilities:
         (tmp_path / "_private.py").write_text("x = 1", encoding="utf-8")
         (tmp_path / "public.py").write_text("x = 1", encoding="utf-8")
 
-        result = u.Plugin.discover_plugin_metadata(tmp_path)
+        result = tests.u.Plugin.discover_plugin_metadata(tmp_path)
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         names = {metadata.name for metadata in result.unwrap()}
-        tm.that(names, has="public")
-        tm.that(names, lacks="_private")
+        tests.tm.that(names, has="public")
+        tests.tm.that(names, lacks="_private")
 
     @staticmethod
     def test_discover_plugins_skips_non_python_files(tmp_path: Path) -> None:
         """discover_plugins() ignores files without the .py extension."""
         (tmp_path / "readme.txt").write_text("hello", encoding="utf-8")
 
-        result = u.Plugin.discover_plugin_metadata(tmp_path)
+        result = tests.u.Plugin.discover_plugin_metadata(tmp_path)
 
-        tm.ok(result.success)
-        tm.that(list(result.unwrap()), eq=[])
+        tests.tm.ok(result.success)
+        tests.tm.that(list(result.unwrap()), eq=[])
 
     @staticmethod
     def test_extract_plugin_metadata_from_python_file(tmp_path: Path) -> None:
@@ -73,13 +75,13 @@ class TestsFlextPluginUtilities:
             encoding="utf-8",
         )
 
-        result = u.Plugin.extract_plugin_metadata(plugin_path)
+        result = tests.u.Plugin.extract_plugin_metadata(plugin_path)
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         metadata = result.unwrap()
-        tm.that(metadata.name, eq="demo")
-        tm.that(metadata.version, eq="1.2.3")
-        tm.that(metadata.description, eq="Demo plugin description.")
+        tests.tm.that(metadata.name, eq="demo")
+        tests.tm.that(metadata.version, eq="1.2.3")
+        tests.tm.that(metadata.description, eq="Demo plugin description.")
 
     @staticmethod
     def test_extract_plugin_metadata_from_yaml_file(tmp_path: Path) -> None:
@@ -87,19 +89,19 @@ class TestsFlextPluginUtilities:
         plugin_path = tmp_path / "config.yaml"
         plugin_path.write_text("key: value", encoding="utf-8")
 
-        result = u.Plugin.extract_plugin_metadata(plugin_path)
+        result = tests.u.Plugin.extract_plugin_metadata(plugin_path)
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         metadata = result.unwrap()
-        tm.that(metadata.name, eq="config")
-        tm.that(metadata.plugin_type, eq="extension")
+        tests.tm.that(metadata.name, eq="config")
+        tests.tm.that(metadata.plugin_type, eq="extension")
 
     @staticmethod
     def test_extract_plugin_metadata_fails_for_missing_file() -> None:
         """extract_plugin_metadata() fails when the file does not exist."""
-        result = u.Plugin.extract_plugin_metadata(Path("/missing/file.py"))
+        result = tests.u.Plugin.extract_plugin_metadata(Path("/missing/file.py"))
 
-        tm.ok(result.failure)
+        tests.tm.ok(result.failure)
 
     @staticmethod
     def test_validate_plugin_file_accepts_safe_python(tmp_path: Path) -> None:
@@ -107,9 +109,9 @@ class TestsFlextPluginUtilities:
         plugin_path = tmp_path / "safe.py"
         plugin_path.write_text("x = 1\n", encoding="utf-8")
 
-        result = u.Plugin.validate_plugin_file(plugin_path)
+        result = tests.u.Plugin.validate_plugin_file(plugin_path)
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
 
     @staticmethod
     def test_validate_plugin_file_rejects_dangerous_python(
@@ -119,10 +121,10 @@ class TestsFlextPluginUtilities:
         plugin_path = tmp_path / "dangerous.py"
         plugin_path.write_text("exec('bad')\n", encoding="utf-8")
 
-        result = u.Plugin.validate_plugin_file(plugin_path)
+        result = tests.u.Plugin.validate_plugin_file(plugin_path)
 
-        tm.ok(result.failure)
-        tm.that((result.error or "").lower(), has="dangerous")
+        tests.tm.ok(result.failure)
+        tests.tm.that((result.error or "").lower(), has="dangerous")
 
     @staticmethod
     def test_validate_plugin_file_rejects_non_python(tmp_path: Path) -> None:
@@ -130,31 +132,33 @@ class TestsFlextPluginUtilities:
         plugin_path = tmp_path / "data.yaml"
         plugin_path.write_text("key: value", encoding="utf-8")
 
-        result = u.Plugin.validate_plugin_file(plugin_path)
+        result = tests.u.Plugin.validate_plugin_file(plugin_path)
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
 
     @staticmethod
     def test_validate_plugin_file_fails_for_missing_file() -> None:
         """validate_plugin_file() fails when the file does not exist."""
-        result = u.Plugin.validate_plugin_file(Path("/missing/file.py"))
+        result = tests.u.Plugin.validate_plugin_file(Path("/missing/file.py"))
 
-        tm.ok(result.failure)
+        tests.tm.ok(result.failure)
 
     @staticmethod
     def test_validate_plugin_name_accepts_valid_name() -> None:
         """validate_plugin_name() succeeds for valid plugin names."""
-        result = u.Plugin.validate_plugin_name("valid-plugin")
+        result = tests.u.Plugin.validate_plugin_name("valid-plugin")
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("bad_name", ["123-invalid", "", "no spaces", "invalid!"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "bad_name", ["123-invalid", "", "no spaces", "invalid!"]
+    )
     def test_validate_plugin_name_rejects_invalid_names(bad_name: str) -> None:
         """validate_plugin_name() fails for names violating the pattern."""
-        result = u.Plugin.validate_plugin_name(bad_name)
+        result = tests.u.Plugin.validate_plugin_name(bad_name)
 
-        tm.ok(result.failure)
+        tests.tm.ok(result.failure)
 
     @staticmethod
     def test_validate_plugin_file_fails_for_oversized_file(
@@ -164,7 +168,7 @@ class TestsFlextPluginUtilities:
         plugin_path = tmp_path / "huge.py"
         plugin_path.write_text("x" * (101 * 1024 * 1024), encoding="utf-8")
 
-        result = u.Plugin.validate_plugin_file(plugin_path)
+        result = tests.u.Plugin.validate_plugin_file(plugin_path)
 
-        tm.ok(result.failure)
-        tm.that((result.error or "").lower(), has="too large")
+        tests.tm.ok(result.failure)
+        tests.tm.that((result.error or "").lower(), has="too large")

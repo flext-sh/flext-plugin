@@ -10,13 +10,18 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import ClassVar, Self
+from typing import TYPE_CHECKING, ClassVar
 
 from flext_cli import FlextCliConfig
 from flext_core import FlextSettings
-from pydantic import BaseModel, Field, JsonValue
+from pydantic import Field
 
 from flext_plugin import FlextPluginModelsConfig
+
+if TYPE_CHECKING:
+    from typing import Self
+
+    from pydantic import BaseModel, JsonValue
 
 
 class FlextPluginConfig(FlextSettings, FlextCliConfig):
@@ -45,7 +50,23 @@ class FlextPluginConfig(FlextSettings, FlextCliConfig):
         return object.__new__(cls)
 
 
-config: FlextPluginConfig = FlextPluginConfig.fetch_global()
-"""Pre-instantiated frozen config singleton — ``from flext_plugin import config``."""
+if TYPE_CHECKING:
+    config: FlextPluginConfig
+
+
+def __getattr__(name: str) -> FlextPluginConfig:
+    """Resolve the config singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "config":
+        return FlextPluginConfig.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextPluginConfig", "config"]

@@ -15,7 +15,10 @@ from __future__ import annotations
 
 import sys
 
+import flext_infra
+
 import flext_plugin
+import tests
 from flext_plugin import (
     FlextPluginApi,
     FlextPluginConstants,
@@ -24,9 +27,7 @@ from flext_plugin import (
     FlextPluginSettings,
     FlextPluginTypes,
     FlextPluginUtilities,
-    plugin,
 )
-from tests import c, tm
 
 
 class TestsFlextPluginImports:
@@ -35,18 +36,20 @@ class TestsFlextPluginImports:
     @staticmethod
     def test_all_is_a_nonempty_tuple() -> None:
         """The package publishes an immutable, non-empty ``__all__`` contract."""
-        tm.that(flext_plugin.__all__, is_=tuple)
-        tm.ok(len(flext_plugin.__all__) > 0)
+        tests.tm.that(flext_plugin.__all__, is_=tuple)
+        tests.tm.ok(len(flext_plugin.__all__) > 0)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("public_name", list(flext_plugin.__all__))
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "public_name", list(flext_plugin.__all__)
+    )
     def test_every_public_name_resolves(public_name: str) -> None:
         """Every name advertised in ``__all__`` is importable and non-None."""
-        tm.ok(hasattr(flext_plugin, public_name))
-        tm.ok(getattr(flext_plugin, public_name) is not None)
+        tests.tm.ok(hasattr(flext_plugin, public_name))
+        tests.tm.ok(getattr(flext_plugin, public_name) is not None)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("facade_name", "expected"),
         [
             ("FlextPluginApi", FlextPluginApi),
@@ -64,25 +67,25 @@ class TestsFlextPluginImports:
     ) -> None:
         """Each ``FlextPlugin*`` facade is a class and a stable singleton."""
         resolved = getattr(flext_plugin, facade_name)
-        tm.ok(isinstance(resolved, type))
-        tm.ok(resolved is expected)
+        tests.tm.ok(isinstance(resolved, type))
+        tests.tm.ok(resolved is expected)
 
     @staticmethod
     def test_plugin_alias_is_the_api_facade() -> None:
         """The ``plugin`` alias is an instance of the ``FlextPluginApi`` facade."""
-        tm.ok(isinstance(plugin, FlextPluginApi))
+        tests.tm.ok(isinstance(flext_plugin.plugin, FlextPluginApi))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "alias", ["c", "d", "e", "h", "m", "p", "r", "s", "t", "u", "x"]
     )
     def test_short_facade_aliases_are_exposed(alias: str) -> None:
         """Each short facade alias is published and resolves to an object."""
-        tm.ok(alias in flext_plugin.__all__)
-        tm.ok(getattr(flext_plugin, alias) is not None)
+        tests.tm.ok(alias in flext_plugin.__all__)
+        tests.tm.ok(getattr(flext_plugin, alias) is not None)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "version_attr",
         [
             "__version__",
@@ -96,15 +99,15 @@ class TestsFlextPluginImports:
     def test_version_metadata_is_non_empty_string(version_attr: str) -> None:
         """Version metadata is exposed as non-empty strings."""
         value = getattr(flext_plugin, version_attr)
-        tm.ok(isinstance(value, str))
-        tm.ok(len(value) > 0)
+        tests.tm.ok(isinstance(value, str))
+        tests.tm.ok(len(value) > 0)
 
     @staticmethod
     def test_version_info_is_a_tuple() -> None:
         """``__version_info__`` is exposed as a tuple companion to the string."""
-        tm.that(flext_plugin.__version_info__, is_=tuple)
+        tests.tm.that(flext_plugin.__version_info__, is_=tuple)
 
     @staticmethod
     def test_package_reimport_is_idempotent() -> None:
         """The package resolves to one stable module object in the import system."""
-        tm.ok(sys.modules["flext_plugin"] is flext_plugin)
+        tests.tm.ok(sys.modules["flext_plugin"] is flext_plugin)
