@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -28,7 +30,7 @@ class TestsFlextPluginConstantsUnit:
             tests.tm.that(len(category) > 0, truth=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("category", "expected_values"),
         [
             (c.Plugin.SINGER_PLUGIN_TYPES, {"tap", "target", "transform"}),
@@ -80,7 +82,7 @@ class TestsFlextPluginConstantsUnit:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("left", "right"),
         [
             (c.Plugin.SINGER_PLUGIN_TYPES, c.Plugin.ARCHITECTURE_PLUGIN_TYPES),

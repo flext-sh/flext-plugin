@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import sys
 
+import flext_infra
+
 import flext_plugin
 import tests
 from flext_plugin import (
@@ -26,7 +28,6 @@ from flext_plugin import (
     FlextPluginTypes,
     FlextPluginUtilities,
 )
-from tests import c
 
 
 class TestsFlextPluginImports:
@@ -39,14 +40,16 @@ class TestsFlextPluginImports:
         tests.tm.ok(len(flext_plugin.__all__) > 0)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("public_name", list(flext_plugin.__all__))
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "public_name", list(flext_plugin.__all__)
+    )
     def test_every_public_name_resolves(public_name: str) -> None:
         """Every name advertised in ``__all__`` is importable and non-None."""
         tests.tm.ok(hasattr(flext_plugin, public_name))
         tests.tm.ok(getattr(flext_plugin, public_name) is not None)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("facade_name", "expected"),
         [
             ("FlextPluginApi", FlextPluginApi),
@@ -73,7 +76,7 @@ class TestsFlextPluginImports:
         tests.tm.ok(isinstance(flext_plugin.plugin, FlextPluginApi))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "alias", ["c", "d", "e", "h", "m", "p", "r", "s", "t", "u", "x"]
     )
     def test_short_facade_aliases_are_exposed(alias: str) -> None:
@@ -82,7 +85,7 @@ class TestsFlextPluginImports:
         tests.tm.ok(getattr(flext_plugin, alias) is not None)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "version_attr",
         [
             "__version__",

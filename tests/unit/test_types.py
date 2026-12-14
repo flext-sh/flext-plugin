@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import asyncio
 
+import flext_infra
+
 import flext_plugin
 import tests
-from tests import c, t
+from tests import t
 
 
 class TestsFlextPluginTypesUnit:
@@ -38,7 +40,9 @@ class TestsFlextPluginTypesUnit:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize("inherited_alias", ["JsonMapping"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "inherited_alias", ["JsonMapping"]
+    )
     def test_inherits_cli_type_aliases(inherited_alias: str) -> None:
         """flext_cli type aliases remain reachable through the facade."""
         tests.tm.ok(hasattr(flext_plugin.FlextPluginTypes, inherited_alias))

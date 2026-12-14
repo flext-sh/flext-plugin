@@ -15,8 +15,10 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import flext_infra
+
 import tests
-from tests import c, u
+from tests import u
 
 
 def _examples_dir() -> Path:
@@ -27,16 +29,18 @@ class TestsFlextPluginExamples:
     """Observable contract of the example scripts run as processes."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("module", "args"),
         [
-            u.Tests.param("examples.basic_plugin", (), id="basic-plugin"),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
+                "examples.basic_plugin", (), id="basic-plugin"
+            ),
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "examples.plugin_configuration",
                 (),
                 id="plugin-configuration",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "examples.docker_integration",
                 ("run",),
                 id="docker-integration-run",

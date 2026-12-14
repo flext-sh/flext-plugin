@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import flext_plugin
 import tests
 from tests import c
@@ -17,7 +19,7 @@ class TestsFlextPluginModelsUnit:
     # ---- Enum public contract -------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("status", "expected_value"),
         [
             (c.Plugin.PluginStatus.UNKNOWN, "unknown"),
@@ -41,7 +43,7 @@ class TestsFlextPluginModelsUnit:
         tests.tm.that(str(status), eq=expected_value)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "status",
         [
             c.Plugin.PluginStatus.ACTIVE,
@@ -58,7 +60,7 @@ class TestsFlextPluginModelsUnit:
         tests.tm.fail(status.is_error_state())
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "status",
         [
             c.Plugin.PluginStatus.ERROR,
@@ -75,7 +77,7 @@ class TestsFlextPluginModelsUnit:
         tests.tm.fail(status.is_operational())
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("plugin_type", "expected_value"),
         [
             (c.Plugin.Type.TAP, "tap"),
@@ -126,21 +128,25 @@ class TestsFlextPluginModelsUnit:
     @staticmethod
     def test_entity_rejects_empty_name() -> None:
         """An empty name violates the name constraint and is refused."""
-        with tests.u.Tests.raises(ValueError, match=r".*"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(ValueError, match=r".*"):
             tests.m.Plugin.Entity(name="", plugin_version="1.0.0")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "bad_version",
         ["invalid-version", c.ParserBooleanToken.ONE, "1.0.0.0", "a.b.c", "x.y"],
     )
     def test_entity_rejects_non_semantic_version(bad_version: str) -> None:
         """Versions outside the X.Y[.Z] numeric form are refused."""
-        with tests.u.Tests.raises(ValueError, match=r"semantic"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match=r"semantic"
+        ):
             tests.m.Plugin.Entity(name="test-plugin", plugin_version=bad_version)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("good_version", ["1.0.0", "10.20.30", "2.3.4"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "good_version", ["1.0.0", "10.20.30", "2.3.4"]
+    )
     def test_entity_accepts_valid_semantic_versions(good_version: str) -> None:
         """Well-formed semantic versions are accepted verbatim."""
         plugin = tests.m.Plugin.Entity(name="ok-plugin", plugin_version=good_version)

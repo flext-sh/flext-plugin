@@ -11,6 +11,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -22,7 +24,7 @@ class TestsFlextPluginTypesCore:
     """Behavioral contract of c.Plugin.Type / PluginStatus enums and errors."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("member", "value"),
         [
             (_Type.TAP, "tap"),
@@ -42,7 +44,7 @@ class TestsFlextPluginTypesCore:
         tests.tm.that(member, eq=value)  # StrEnum equality with the raw string
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "value",
         ["tap", "target", "transform", "utility", "service", "core"],
     )
@@ -53,7 +55,9 @@ class TestsFlextPluginTypesCore:
     @staticmethod
     def test_plugin_type_invalid_string_raises_value_error() -> None:
         """An unknown string is rejected with ValueError naming the input."""
-        with tests.u.Tests.raises(ValueError, match=r"invalid_type"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match=r"invalid_type"
+        ):
             c.Plugin.Type("invalid_type")
 
     @staticmethod
@@ -72,14 +76,16 @@ class TestsFlextPluginTypesCore:
         tests.tm.that(total, eq=len(union))  # disjoint: no type in two categories
 
     @staticmethod
-    @c.Tests.MARK.parametrize("member", [_Type.TAP, _Type.TARGET, _Type.TRANSFORM])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "member", [_Type.TAP, _Type.TARGET, _Type.TRANSFORM]
+    )
     def test_singer_types_belong_to_singer_group(member: c.Plugin.Type) -> None:
         """Singer plugin types are classified in the Singer frozenset."""
         tests.tm.that(c.Plugin.SINGER_PLUGIN_TYPES, has=member)
         tests.tm.that(c.Plugin.ALL_PLUGIN_TYPES, has=member)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("member", "value"),
         [
             (_Status.UNKNOWN, "unknown"),
@@ -101,7 +107,7 @@ class TestsFlextPluginTypesCore:
         tests.tm.that(c.Plugin.PluginStatus(value) is member, truth=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "member",
         [_Status.ERROR, _Status.UNHEALTHY, _Status.DISABLED],
     )
@@ -114,7 +120,7 @@ class TestsFlextPluginTypesCore:
         tests.tm.that(c.Plugin.PluginStatus.get_error_statuses(), has=member)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "member",
         [_Status.ACTIVE, _Status.HEALTHY, _Status.LOADED],
     )
@@ -136,11 +142,13 @@ class TestsFlextPluginTypesCore:
     @staticmethod
     def test_plugin_status_invalid_string_raises_value_error() -> None:
         """An unknown status string is rejected with ValueError."""
-        with tests.u.Tests.raises(ValueError, match=r"not_a_status"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match=r"not_a_status"
+        ):
             c.Plugin.PluginStatus("not_a_status")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("member", "value"),
         [
             (c.Plugin.DiscoveryTypeLiteral.FILE, "file"),
@@ -164,7 +172,7 @@ class TestsFlextPluginTypesCore:
 
         """
         message = "plugin failed to load"
-        with tests.u.Tests.raises(
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
             tests.e.BaseError, match=r"plugin failed to load"
         ) as excinfo:
             raise tests.e.BaseError(message)

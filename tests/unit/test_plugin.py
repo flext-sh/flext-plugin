@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import flext_plugin
 import tests
 from tests import c, m
@@ -27,7 +29,7 @@ class TestsFlextPluginPlugin:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize("enabled", [True, False])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("enabled", [True, False])
     def test_status_is_derived_from_supplied_enabled_state(*, enabled: bool) -> None:
         """Both entity and API projections observe the same stored payload."""
         payload = m.Plugin.Entity(name="status-plugin", is_enabled=enabled)
@@ -41,12 +43,12 @@ class TestsFlextPluginPlugin:
         tests.tm.that(api.fetch_plugin(payload.name).value is payload, truth=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "bad_version", [c.ParserBooleanToken.ONE, "1.2.3.4", "1.x", "abc"]
     )
     def test_invalid_version_is_rejected_at_ingress(bad_version: str) -> None:
         """Invalid owned payloads never reach the registration operation."""
-        with tests.u.Tests.raises(c.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(c.ValidationError):
             m.Plugin.Entity(name="invalid-version-plugin", plugin_version=bad_version)
 
     @staticmethod

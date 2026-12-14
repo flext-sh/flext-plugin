@@ -14,9 +14,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from flext_plugin.services import FlextPluginDiscovery
-from tests import c, p, u
+from tests import p, u
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -30,13 +32,13 @@ class TestsFlextPluginDomainPorts:
     attribute or internal-collaborator access.
     """
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def logger() -> p.Logger:
         """Return a real logger for strategy/static-method construction."""
         return u.fetch_logger("tests.flext_plugin.discovery")
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def discovery() -> FlextPluginDiscovery:
         """Return a fresh discovery facade instance."""
@@ -75,7 +77,7 @@ class TestsFlextPluginDomainPorts:
     # ------------------------------------------------------------------ #
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "missing_path",
         [
             "definitely/not/here/nope_plugin.py",
@@ -102,7 +104,7 @@ class TestsFlextPluginDomainPorts:
         result = discovery.discover_plugin("no/such/plugin_qwerty.py")
 
         tests.tm.fail(result.success)
-        with u.Tests.raises(RuntimeError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(RuntimeError):
             result.unwrap()
 
     # ------------------------------------------------------------------ #
@@ -167,7 +169,7 @@ class TestsFlextPluginDomainPorts:
         tests.tm.that(sorted(discovered), eq=["alpha", "beta"])
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("filename", "expected_present"),
         [
             ("plain.py", True),

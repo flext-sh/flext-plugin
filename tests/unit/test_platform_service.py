@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -155,7 +157,9 @@ class TestsFlextPluginPlatformService:
         tests.tm.that(api.list_plugins().value, eq=[])
 
     @staticmethod
-    @c.Tests.MARK.parametrize("start", [True, False], ids=["start", "stop"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "start", [True, False], ids=["start", "stop"]
+    )
     def test_hot_reload_reports_unavailable_without_changing_state(
         tmp_path: Path,
         *,

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -115,14 +117,14 @@ class TestsFlextPluginApi:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "field_name", ["registry", "discovery", "loader", "executor"]
     )
     def test_service_port_assignment_is_validated(field_name: str) -> None:
         """Every public collaborator assignment validates before replacing its port."""
         api = tests.FlextPluginApi()
         original = getattr(api, field_name)
-        with tests.u.Tests.raises(c.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(c.ValidationError):
             setattr(api, field_name, "invalid")
         tests.tm.that(getattr(api, field_name) is original, truth=True)
 

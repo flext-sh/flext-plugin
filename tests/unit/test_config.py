@@ -13,12 +13,12 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
 from flext_cli import FlextCliSettings
 from flext_core import FlextSettings
 
 import flext_plugin
 import tests
-from tests import c
 
 # NOTE (multi-agent): no-mock/SSOT rewrite — the old _ROOT_FIELDS list asserted the
 # absence of 7 fields (app_name, enable_caching, cache_ttl, max_workers,
@@ -101,7 +101,9 @@ class TestsFlextPluginConfig:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize("universal_field", _UNIVERSAL_FIELDS)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "universal_field", _UNIVERSAL_FIELDS
+    )
     def test_universal_fields_are_inherited(universal_field: str) -> None:
         """Every universal operational flag is inherited from the SSOT root."""
         tests.tm.ok(universal_field in flext_plugin.FlextPluginSettings.model_fields)
@@ -140,7 +142,9 @@ class TestsFlextPluginConfig:
     @staticmethod
     def test_update_global_rejects_unknown_field() -> None:
         """``update_global`` raises ``ValueError`` naming the settings class."""
-        with tests.u.Tests.raises(ValueError, match="FlextPluginSettings"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match="FlextPluginSettings"
+        ):
             flext_plugin.FlextPluginSettings.update_global(nonexistent_field=42)
 
     @staticmethod

@@ -14,6 +14,8 @@ import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import FlextPluginDiscovery, c, u
 
@@ -24,7 +26,7 @@ if TYPE_CHECKING:
 class TestsFlextPluginDiscovery:
     """Behavioral tests for the plugin discovery public contract."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def discovery() -> FlextPluginDiscovery:
         """Provide a fresh discovery instance.
@@ -35,7 +37,7 @@ class TestsFlextPluginDiscovery:
         """
         return FlextPluginDiscovery()
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def plugin_tree() -> Generator[Path]:
         """Create a directory tree with two plugin files and ignored entries.
@@ -168,7 +170,9 @@ class TestsFlextPluginDiscovery:
         tests.tm.that(data.discovery_type, eq=c.Plugin.DiscoveryTypeLiteral.FILE)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("discovery_mode", ["single", "multiple"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "discovery_mode", ["single", "multiple"]
+    )
     def test_discovery_preserves_native_file_validation_failure(
         discovery: FlextPluginDiscovery,
         tmp_path: Path,
@@ -247,7 +251,9 @@ class TestsFlextPluginDiscovery:
         plugin_file = tmp_path / "valid_plugin.py"
         plugin_file.write_text('"""Real plugin file."""\n', encoding="utf-8")
 
-        with u.Tests.raises(NotADirectoryError) as failure:
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            NotADirectoryError
+        ) as failure:
             FlextPluginDiscovery.discover_python_plugins_in_directory(
                 plugin_file,
                 Path.read_text,
