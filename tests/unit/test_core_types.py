@@ -11,7 +11,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, e, tm, u
+import tests
+from tests import c
 
 _Type = c.Plugin.Type
 _Status = c.Plugin.PluginStatus
@@ -37,8 +38,8 @@ class TestsFlextPluginTypesCore:
         value: str,
     ) -> None:
         """Each plugin-type member exposes its canonical lowercase string."""
-        tm.that(member.value, eq=value)
-        tm.that(member, eq=value)  # StrEnum equality with the raw string
+        tests.tm.that(member.value, eq=value)
+        tests.tm.that(member, eq=value)  # StrEnum equality with the raw string
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -47,12 +48,12 @@ class TestsFlextPluginTypesCore:
     )
     def test_plugin_type_round_trips_from_string(value: str) -> None:
         """Constructing from a valid string yields the matching member back."""
-        tm.that(c.Plugin.Type(value).value, eq=value)
+        tests.tm.that(c.Plugin.Type(value).value, eq=value)
 
     @staticmethod
     def test_plugin_type_invalid_string_raises_value_error() -> None:
         """An unknown string is rejected with ValueError naming the input."""
-        with u.Tests.raises(ValueError, match=r"invalid_type"):
+        with tests.u.Tests.raises(ValueError, match=r"invalid_type"):
             c.Plugin.Type("invalid_type")
 
     @staticmethod
@@ -66,16 +67,16 @@ class TestsFlextPluginTypesCore:
             p.UTILITY_PLUGIN_TYPES,
         ]
         union: frozenset[str] = frozenset[str]().union(*groups)
-        tm.that(union, eq=p.ALL_PLUGIN_TYPES)
+        tests.tm.that(union, eq=p.ALL_PLUGIN_TYPES)
         total = sum(len(g) for g in groups)
-        tm.that(total, eq=len(union))  # disjoint: no type in two categories
+        tests.tm.that(total, eq=len(union))  # disjoint: no type in two categories
 
     @staticmethod
     @c.Tests.MARK.parametrize("member", [_Type.TAP, _Type.TARGET, _Type.TRANSFORM])
     def test_singer_types_belong_to_singer_group(member: c.Plugin.Type) -> None:
         """Singer plugin types are classified in the Singer frozenset."""
-        tm.that(c.Plugin.SINGER_PLUGIN_TYPES, has=member)
-        tm.that(c.Plugin.ALL_PLUGIN_TYPES, has=member)
+        tests.tm.that(c.Plugin.SINGER_PLUGIN_TYPES, has=member)
+        tests.tm.that(c.Plugin.ALL_PLUGIN_TYPES, has=member)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -96,8 +97,8 @@ class TestsFlextPluginTypesCore:
         value: str,
     ) -> None:
         """Each status member exposes its canonical lowercase string."""
-        tm.that(member.value, eq=value)
-        tm.that(c.Plugin.PluginStatus(value) is member, truth=True)
+        tests.tm.that(member.value, eq=value)
+        tests.tm.that(c.Plugin.PluginStatus(value) is member, truth=True)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -108,9 +109,9 @@ class TestsFlextPluginTypesCore:
         member: c.Plugin.PluginStatus,
     ) -> None:
         """Error-class statuses classify as error and never operational."""
-        tm.ok(member.is_error_state())
-        tm.fail(member.is_operational())
-        tm.that(c.Plugin.PluginStatus.get_error_statuses(), has=member)
+        tests.tm.ok(member.is_error_state())
+        tests.tm.fail(member.is_operational())
+        tests.tm.that(c.Plugin.PluginStatus.get_error_statuses(), has=member)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -121,21 +122,21 @@ class TestsFlextPluginTypesCore:
         member: c.Plugin.PluginStatus,
     ) -> None:
         """Operational statuses classify as operational and never error."""
-        tm.ok(member.is_operational())
-        tm.fail(member.is_error_state())
-        tm.that(c.Plugin.PluginStatus.get_operational_statuses(), has=member)
+        tests.tm.ok(member.is_operational())
+        tests.tm.fail(member.is_error_state())
+        tests.tm.that(c.Plugin.PluginStatus.get_operational_statuses(), has=member)
 
     @staticmethod
     def test_error_and_operational_status_sets_are_disjoint() -> None:
         """No status is simultaneously an error state and operational."""
         errors = c.Plugin.PluginStatus.get_error_statuses()
         operational = c.Plugin.PluginStatus.get_operational_statuses()
-        tm.that(errors.isdisjoint(operational), truth=True)
+        tests.tm.that(errors.isdisjoint(operational), truth=True)
 
     @staticmethod
     def test_plugin_status_invalid_string_raises_value_error() -> None:
         """An unknown status string is rejected with ValueError."""
-        with u.Tests.raises(ValueError, match=r"not_a_status"):
+        with tests.u.Tests.raises(ValueError, match=r"not_a_status"):
             c.Plugin.PluginStatus("not_a_status")
 
     @staticmethod
@@ -152,7 +153,7 @@ class TestsFlextPluginTypesCore:
         value: str,
     ) -> None:
         """Discovery-type literals expose their canonical string values."""
-        tm.that(member.value, eq=value)
+        tests.tm.that(member.value, eq=value)
 
     @staticmethod
     def test_base_error_preserves_message_and_is_exception() -> None:
@@ -163,7 +164,9 @@ class TestsFlextPluginTypesCore:
 
         """
         message = "plugin failed to load"
-        with u.Tests.raises(e.BaseError, match=r"plugin failed to load") as excinfo:
-            raise e.BaseError(message)
-        tm.that(str(excinfo.value), has=message)
-        tm.that(excinfo.value, is_=Exception)
+        with tests.u.Tests.raises(
+            tests.e.BaseError, match=r"plugin failed to load"
+        ) as excinfo:
+            raise tests.e.BaseError(message)
+        tests.tm.that(str(excinfo.value), has=message)
+        tests.tm.that(excinfo.value, is_=Exception)

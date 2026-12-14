@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests import u
+import tests
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -19,5 +19,8 @@ if TYPE_CHECKING:
 @pytest.fixture
 def set_test_environment() -> Generator[None]:
     """Set test environment variables."""
-    with u.Tests.env_vars_context({"FLEXT_ENV": "test", "FLEXT_LOG_LEVEL": "DEBUG"}):
+    with tests.u.Tests.env_vars_context({
+        "FLEXT_ENV": "test",
+        "FLEXT_LOG_LEVEL": "DEBUG",
+    }):
         yield

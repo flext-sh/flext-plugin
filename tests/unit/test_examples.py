@@ -15,7 +15,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from tests import c, m, tm, u
+import tests
+from tests import c, u
 
 
 def _examples_dir() -> Path:
@@ -49,17 +50,17 @@ class TestsFlextPluginExamples:
         """Each example exits 0 and emits no traceback to stderr."""
         result = u.Cli.run(
             [sys.executable, "-m", module, *args],
-            m.Cli.RunRequest(
+            tests.m.Cli.RunRequest(
                 cwd=_examples_dir().parent,
                 remove_env_keys=("PYTHONPATH",),
                 check=False,
             ),
         )
 
-        tm.ok(result)
+        tests.tm.ok(result)
         output = result.value
-        tm.ok(u.Cli.process_succeeded(output.outcome))
-        tm.that(output.stderr, lacks="Traceback (most recent call last)")
+        tests.tm.ok(u.Cli.process_succeeded(output.outcome))
+        tests.tm.that(output.stderr, lacks="Traceback (most recent call last)")
 
     @staticmethod
     def test_unknown_example_path_fails_with_nonzero_exit() -> None:
@@ -67,11 +68,11 @@ class TestsFlextPluginExamples:
         missing_path = _examples_dir() / "does_not_exist.py"
         result = u.Cli.run(
             [sys.executable, str(missing_path)],
-            m.Cli.RunRequest(cwd=_examples_dir().parent, check=False),
+            tests.m.Cli.RunRequest(cwd=_examples_dir().parent, check=False),
         )
 
-        tm.ok(result)
-        tm.that(result.value.outcome.raw_return_code, ne=0)
+        tests.tm.ok(result)
+        tests.tm.that(result.value.outcome.raw_return_code, ne=0)
 
     @staticmethod
     def test_docker_integration_reports_service_connectivity() -> None:
@@ -84,16 +85,16 @@ class TestsFlextPluginExamples:
                 "run",
                 "--test-connections",
             ],
-            m.Cli.RunRequest(
+            tests.m.Cli.RunRequest(
                 cwd=_examples_dir().parent,
                 remove_env_keys=("PYTHONPATH",),
                 check=False,
             ),
         )
 
-        tm.ok(result)
-        tm.ok(u.Cli.process_succeeded(result.value.outcome))
+        tests.tm.ok(result)
+        tests.tm.ok(u.Cli.process_succeeded(result.value.outcome))
         output = result.value.stdout
-        tm.that(output, has="Service Connectivity Check")
-        tm.that("Available" in output or "Unavailable" in output, truth=True)
-        tm.that(output, lacks="Skipped")
+        tests.tm.that(output, has="Service Connectivity Check")
+        tests.tm.that("Available" in output or "Unavailable" in output, truth=True)
+        tests.tm.that(output, lacks="Skipped")
