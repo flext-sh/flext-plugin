@@ -14,8 +14,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+import tests
 from flext_plugin.services import FlextPluginDiscovery
-from tests import c, p, tm, u
+from tests import c, p, u
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -89,9 +90,9 @@ class TestsFlextPluginDomainPorts:
         """An unresolvable path yields a failure result, never a raised error."""
         result = discovery.discover_plugin(missing_path)
 
-        tm.fail(result.success)
-        tm.that(result.error, is_=str)
-        tm.that(result.error, truth=True)
+        tests.tm.fail(result.success)
+        tests.tm.that(result.error, is_=str)
+        tests.tm.that(result.error, truth=True)
 
     @staticmethod
     def test_discover_plugin_failure_unwrap_raises(
@@ -100,7 +101,7 @@ class TestsFlextPluginDomainPorts:
         """Unwrapping a failed discovery raises rather than fabricating data."""
         result = discovery.discover_plugin("no/such/plugin_qwerty.py")
 
-        tm.fail(result.success)
+        tests.tm.fail(result.success)
         with u.Tests.raises(RuntimeError):
             result.unwrap()
 
@@ -115,8 +116,8 @@ class TestsFlextPluginDomainPorts:
         """No search paths still succeeds and yields an empty sequence."""
         result = discovery.discover_plugins([])
 
-        tm.ok(result.success)
-        tm.that(list(result.unwrap()), eq=[])
+        tests.tm.ok(result.success)
+        tests.tm.that(list(result.unwrap()), eq=[])
 
     def test_discover_plugins_directory_returns_success_sequence(
         self,
@@ -128,11 +129,11 @@ class TestsFlextPluginDomainPorts:
 
         result = discovery.discover_plugins([str(tmp_path)])
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         discovered = list(result.unwrap())
         # Names, when present, are unique (facade dedupes by plugin name).
         names = [item.name for item in discovered]
-        tm.that(len(names), eq=len(set(names)))
+        tests.tm.that(len(names), eq=len(set(names)))
 
     @staticmethod
     def test_discover_plugins_is_idempotent_for_empty_input(
@@ -142,8 +143,8 @@ class TestsFlextPluginDomainPorts:
         first = discovery.discover_plugins([])
         second = discovery.discover_plugins([])
 
-        tm.that(first.success is second.success is True, truth=True)
-        tm.that(list(first.unwrap()), eq=list(second.unwrap()))
+        tests.tm.that(first.success is second.success is True, truth=True)
+        tests.tm.that(list(first.unwrap()), eq=list(second.unwrap()))
 
     # ------------------------------------------------------------------ #
     # discover_python_plugins_in_directory — recursive walk + filters
@@ -163,7 +164,7 @@ class TestsFlextPluginDomainPorts:
             logger,
         )
 
-        tm.that(sorted(discovered), eq=["alpha", "beta"])
+        tests.tm.that(sorted(discovered), eq=["alpha", "beta"])
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -191,7 +192,7 @@ class TestsFlextPluginDomainPorts:
             logger,
         )
 
-        tm.that((filename in discovered) is expected_present, truth=True)
+        tests.tm.that((filename in discovered) is expected_present, truth=True)
 
     @staticmethod
     def test_directory_walk_skips_dunder_directories(
@@ -209,7 +210,7 @@ class TestsFlextPluginDomainPorts:
             logger,
         )
 
-        tm.that(list(discovered), eq=[])
+        tests.tm.that(list(discovered), eq=[])
 
     @staticmethod
     def test_directory_walk_returns_empty_for_missing_directory(
@@ -223,7 +224,7 @@ class TestsFlextPluginDomainPorts:
             logger,
         )
 
-        tm.that(list(discovered), eq=[])
+        tests.tm.that(list(discovered), eq=[])
 
     @staticmethod
     def test_directory_walk_drops_none_from_callback(
@@ -240,7 +241,7 @@ class TestsFlextPluginDomainPorts:
             logger,
         )
 
-        tm.that(list(discovered), eq=["alpha"])
+        tests.tm.that(list(discovered), eq=["alpha"])
 
     # ------------------------------------------------------------------ #
     # Strategy contract — both concrete strategies honor r[Sequence]
@@ -255,8 +256,8 @@ class TestsFlextPluginDomainPorts:
 
         result = strategy.discover([])
 
-        tm.ok(result.success)
-        tm.that(list(result.unwrap()), eq=[])
+        tests.tm.ok(result.success)
+        tests.tm.that(list(result.unwrap()), eq=[])
 
     @staticmethod
     def test_filesystem_strategy_ignores_blank_path_entries(
@@ -267,8 +268,8 @@ class TestsFlextPluginDomainPorts:
 
         result = strategy.discover(["   "])
 
-        tm.ok(result.success)
-        tm.that(list(result.unwrap()), eq=[])
+        tests.tm.ok(result.success)
+        tests.tm.that(list(result.unwrap()), eq=[])
 
     @staticmethod
     def test_entry_point_strategy_returns_success_sequence(
@@ -279,8 +280,8 @@ class TestsFlextPluginDomainPorts:
 
         result = strategy.discover([])
 
-        tm.ok(result.success)
-        tm.that(list(result.unwrap()), eq=list(result.unwrap()))
+        tests.tm.ok(result.success)
+        tests.tm.that(list(result.unwrap()), eq=list(result.unwrap()))
 
     @staticmethod
     def test_entry_point_strategy_ignores_supplied_paths(
@@ -293,5 +294,5 @@ class TestsFlextPluginDomainPorts:
         ignored = strategy.discover(with_paths)
         empty = strategy.discover([])
 
-        tm.that(ignored.success is empty.success is True, truth=True)
-        tm.that(list(ignored.unwrap()), eq=list(empty.unwrap()))
+        tests.tm.that(ignored.success is empty.success is True, truth=True)
+        tests.tm.that(list(ignored.unwrap()), eq=list(empty.unwrap()))

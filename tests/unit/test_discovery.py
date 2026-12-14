@@ -14,7 +14,8 @@ import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from tests import FlextPluginDiscovery, c, tm, u
+import tests
+from tests import FlextPluginDiscovery, c, u
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -63,8 +64,8 @@ class TestsFlextPluginDiscovery:
         """Empty path list yields a successful, empty discovery."""
         result = discovery.discover_plugins(paths=[])
 
-        tm.ok(result)
-        tm.that(list(result.unwrap()), eq=[])
+        tests.tm.ok(result)
+        tests.tm.that(list(result.unwrap()), eq=[])
 
     @staticmethod
     def test_discover_plugins_nonexistent_path_succeeds_without_files(
@@ -73,9 +74,9 @@ class TestsFlextPluginDiscovery:
         """A nonexistent path contributes no filesystem plugins."""
         result = discovery.discover_plugins(paths=["/nonexistent/path"])
 
-        tm.ok(result)
+        tests.tm.ok(result)
         names = {data.name for data in result.unwrap()}
-        tm.that(names, lacks="path")
+        tests.tm.that(names, lacks="path")
 
     @staticmethod
     def test_discover_plugins_finds_python_files_in_directory(
@@ -85,9 +86,9 @@ class TestsFlextPluginDiscovery:
         """All public ``.py`` files under a directory are discovered."""
         result = discovery.discover_plugins(paths=[str(plugin_tree)])
 
-        tm.ok(result)
+        tests.tm.ok(result)
         names = {data.name for data in result.unwrap()}
-        tm.that({"alpha_plugin", "beta_plugin"} <= names, truth=True)
+        tests.tm.that({"alpha_plugin", "beta_plugin"} <= names, truth=True)
 
     @staticmethod
     def test_discover_plugins_ignores_private_and_non_python_files(
@@ -98,8 +99,8 @@ class TestsFlextPluginDiscovery:
         result = discovery.discover_plugins(paths=[str(plugin_tree)])
 
         names = {data.name for data in result.unwrap()}
-        tm.that(names, lacks="_private")
-        tm.that(names, lacks="readme")
+        tests.tm.that(names, lacks="_private")
+        tests.tm.that(names, lacks="readme")
 
     @staticmethod
     def test_discover_plugins_populates_public_model_state(
@@ -115,10 +116,12 @@ class TestsFlextPluginDiscovery:
             if data.name in {"alpha_plugin", "beta_plugin"}
         }
         alpha = found["alpha_plugin"]
-        tm.that(alpha.version, eq=c.Plugin.DEFAULT_PLUGIN_VERSION)
-        tm.that(alpha.discovery_type, eq=c.Plugin.DiscoveryTypeLiteral.FILE)
-        tm.that(alpha.discovery_method, eq=c.Plugin.DiscoveryMethodLiteral.FILE_SYSTEM)
-        tm.that(alpha.path.name, eq="alpha_plugin.py")
+        tests.tm.that(alpha.version, eq=c.Plugin.DEFAULT_PLUGIN_VERSION)
+        tests.tm.that(alpha.discovery_type, eq=c.Plugin.DiscoveryTypeLiteral.FILE)
+        tests.tm.that(
+            alpha.discovery_method, eq=c.Plugin.DiscoveryMethodLiteral.FILE_SYSTEM
+        )
+        tests.tm.that(alpha.path.name, eq="alpha_plugin.py")
 
     @staticmethod
     def test_discover_plugins_deduplicates_repeated_paths(
@@ -133,7 +136,7 @@ class TestsFlextPluginDiscovery:
             for data in result.unwrap()
             if data.name in {"alpha_plugin", "beta_plugin"}
         ]
-        tm.that(sorted(discovered), eq=["alpha_plugin", "beta_plugin"])
+        tests.tm.that(sorted(discovered), eq=["alpha_plugin", "beta_plugin"])
 
     # ------------------------------------------------------------------ #
     # discover_plugin                                                     #
@@ -146,8 +149,8 @@ class TestsFlextPluginDiscovery:
         """Discovering an absent plugin fails with a descriptive error."""
         result = discovery.discover_plugin(plugin_path="/nonexistent/plugin")
 
-        tm.fail(result)
-        tm.that(str(result.error), has="/nonexistent/plugin")
+        tests.tm.fail(result)
+        tests.tm.that(str(result.error), has="/nonexistent/plugin")
 
     @staticmethod
     def test_discover_plugin_existing_file_returns_data(
@@ -159,10 +162,10 @@ class TestsFlextPluginDiscovery:
             plugin_path=str(plugin_tree / "alpha_plugin.py"),
         )
 
-        tm.ok(result)
+        tests.tm.ok(result)
         data = result.unwrap()
-        tm.that(data.name, eq="alpha_plugin")
-        tm.that(data.discovery_type, eq=c.Plugin.DiscoveryTypeLiteral.FILE)
+        tests.tm.that(data.name, eq="alpha_plugin")
+        tests.tm.that(data.discovery_type, eq=c.Plugin.DiscoveryTypeLiteral.FILE)
 
     @staticmethod
     @c.Tests.MARK.parametrize("discovery_mode", ["single", "multiple"])
@@ -177,7 +180,7 @@ class TestsFlextPluginDiscovery:
         native = FlextPluginDiscovery.FileSystemStrategy(
             u.fetch_logger(__name__),
         ).discover([str(plugin_file)])
-        tm.fail(native)
+        tests.tm.fail(native)
 
         result = (
             discovery.discover_plugin(str(plugin_file))
@@ -185,14 +188,14 @@ class TestsFlextPluginDiscovery:
             else discovery.discover_plugins([str(plugin_file)])
         )
 
-        tm.fail(result)
-        tm.that(result.error, eq=native.error)
-        tm.that(result.error_code, eq=native.error_code)
-        tm.that(result.error_data, eq=native.error_data)
+        tests.tm.fail(result)
+        tests.tm.that(result.error, eq=native.error)
+        tests.tm.that(result.error_code, eq=native.error_code)
+        tests.tm.that(result.error_data, eq=native.error_data)
         exception = result.exception
         assert isinstance(exception, c.ValidationError)
-        tm.that(exception.errors()[0]["loc"], eq=("name",))
-        tm.that(exception.errors()[0]["input"], eq=plugin_file.stem)
+        tests.tm.that(exception.errors()[0]["loc"], eq=("name",))
+        tests.tm.that(exception.errors()[0]["input"], eq=plugin_file.stem)
 
     # ------------------------------------------------------------------ #
     # validate_plugin                                                     #
@@ -210,8 +213,8 @@ class TestsFlextPluginDiscovery:
 
         result = discovery.validate_plugin(plugin_data=discovered)
 
-        tm.ok(result)
-        tm.ok(result.unwrap())
+        tests.tm.ok(result)
+        tests.tm.ok(result.unwrap())
 
     # ------------------------------------------------------------------ #
     # discover_python_plugins_in_directory                                #
@@ -234,9 +237,9 @@ class TestsFlextPluginDiscovery:
             u.fetch_logger(__name__),
         )
 
-        tm.that(set(results), eq=frozenset({"alpha_plugin", "beta_plugin"}))
-        tm.that(seen, lacks="_private.py")
-        tm.that(seen, lacks="readme.txt")
+        tests.tm.that(set(results), eq=frozenset({"alpha_plugin", "beta_plugin"}))
+        tests.tm.that(seen, lacks="_private.py")
+        tests.tm.that(seen, lacks="readme.txt")
 
     @staticmethod
     def test_directory_scan_preserves_native_path_error(tmp_path: Path) -> None:
@@ -251,4 +254,4 @@ class TestsFlextPluginDiscovery:
                 u.fetch_logger(__name__),
             )
 
-        tm.that(failure.value.filename, eq=str(plugin_file))
+        tests.tm.that(failure.value.filename, eq=str(plugin_file))

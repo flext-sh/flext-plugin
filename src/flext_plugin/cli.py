@@ -7,9 +7,12 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from flext_cli.services.cli import FlextCliCli
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 class FlextPluginCli(FlextCliCli):
