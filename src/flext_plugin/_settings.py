@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from flext_cli import FlextCliSettings
 from flext_core import FlextSettings, FlextSettingsConfig, t
@@ -32,7 +32,23 @@ class FlextPluginSettings(FlextCliSettings, FlextSettings):
     )
 
 
-settings: FlextPluginSettings = FlextPluginSettings.fetch_global()
-"""Pre-instantiated settings singleton: ``from flext_plugin import settings``."""
+if TYPE_CHECKING:
+    settings: FlextPluginSettings
+
+
+def __getattr__(name: str) -> FlextPluginSettings:
+    """Resolve the settings singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "settings":
+        return FlextPluginSettings.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextPluginSettings", "settings"]
