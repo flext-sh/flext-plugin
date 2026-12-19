@@ -84,7 +84,7 @@ does not establish those capabilities.
 make check # Static quality gates
 
 # Testing
-make test          # Full test suite (85% coverage target)
+make tests         # Full test suite (85% coverage target)
 make coverage-html # Detailed coverage report
 ```
 
@@ -142,8 +142,8 @@ Total: 24 test files targeting 90% coverage
 ### Testing Commands
 
 ```bash
-make test              # All tests with coverage
-make test-unit         # Fast unit tests only
+make tests             # All tests with coverage
+make tests TESTS=tests/unit  # Fast unit tests only
 pytest -m "not slow"   # Skip slow tests
 ````
 
@@ -185,7 +185,7 @@ ad-hoc dictionaries.
 
 ```bash
 make check          # All quality gates must pass
-make test             # 85% coverage required
+make tests            # 85% coverage required
 ```
 
 ### 4. Pull Request
