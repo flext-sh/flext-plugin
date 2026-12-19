@@ -226,7 +226,7 @@ Alternatives: [Other options considered]
 plantuml diagrams/*.puml
 
 # Documentation validation
-make docs DOCS_PHASE=validate
+make check
 
 # Architecture analysis
 make architecture-audit
@@ -291,8 +291,8 @@ make architecture-audit
 
 - **PlantUML**: For all diagrams (templates in `diagrams/templates/`)
 - **ADR Template**: `adr/adr-template.md`
-- **Markdown Linting**: `make docs`
-- **Link Validation**: `make docs DOCS_PHASE=validate`
+- **Markdown Linting**: `make check`
+- **Link Validation**: `make check`
 
 ### Review Process
 

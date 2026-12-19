@@ -1746,9 +1746,9 @@ def execute(self, data: dict) -> p.Result[dict]:
 
 ### **Plugin Quality Gate Checklist**
 
-- [ ] **Linting**: `make lint` passes (Ruff with ALL rules enabled)
-- [ ] **Type Check**: `make type-check` passes (strict MyPy, 95%+ coverage)
-- [ ] **Tests**: `make test` passes (85% coverage minimum for plugins)
+- [ ] **Linting**: `make lints` passes (Ruff with ALL rules enabled)
+- [ ] **Type Check**: `make lints` passes (Pyrefly, strict)
+- [ ] **Tests**: `make tests` passes (85% coverage minimum for plugins)
 - [ ] **Security**: `make security` passes (Bandit + pip-audit)
 - [ ] **Plugin Validation**: `make plugin-validate` passes
 - [ ] **Hot Reload**: Plugin supports hot-reload without state loss

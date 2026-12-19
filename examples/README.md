@@ -494,8 +494,8 @@ Comprehensive test coverage for all plugin functionality:
    pytest test_plugin.py -v
 
    # Validate against quality gates
-   make lint
-   make type-check
+   make lints
+   make check
    ```
 
 ### Example Quality Standards

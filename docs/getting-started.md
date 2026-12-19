@@ -164,11 +164,11 @@ make setup # Complete development setup
 make check # Static quality gates
 
 # Testing
-make test          # Run all tests
+make tests         # Run all tests
 make coverage-html # Generate coverage report
 
 # Plugin development
-make test # Exercise plugin behavior
+make tests # Exercise plugin behavior
 ```
 
 ---

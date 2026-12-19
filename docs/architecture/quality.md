@@ -515,7 +515,7 @@ DeploymentFlexibility --> AbstractionLayers: Validates abstractions
 ```bash
 # Quality validation pipeline
 make check # Static quality gates
-make test  # Behavior and coverage
+make tests  # Behavior and coverage
 ```
 
 #### **Quality Metrics Dashboard**

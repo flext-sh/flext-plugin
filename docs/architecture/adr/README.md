@@ -298,7 +298,7 @@ make adr-graph
 
 ```bash
 # Include ADRs in architecture docs
-make docs
+make check
 
 # Generate ADR summary for README
 make adr-summary
