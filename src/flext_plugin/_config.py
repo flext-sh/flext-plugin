@@ -50,8 +50,8 @@ class FlextPluginConfig(FlextSettings, FlextCliConfig):
         return object.__new__(cls)
 
 
-if TYPE_CHECKING:
-    config: FlextPluginConfig
+config: FlextPluginConfig
+"""The process-wide frozen config singleton; resolved on first read."""
 
 
 def __getattr__(name: str) -> FlextPluginConfig:

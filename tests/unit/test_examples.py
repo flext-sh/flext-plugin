@@ -79,6 +79,7 @@ class TestsFlextPluginExamples:
         tests.tm.that(result.value.outcome.raw_return_code, ne=0)
 
     @staticmethod
+    @flext_infra.FlextInfraTestRunner.nodes.mark.slow
     def test_docker_integration_reports_service_connectivity() -> None:
         """With connection testing, the docker example prints a connectivity report."""
         result = u.Cli.run(
