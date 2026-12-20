@@ -502,8 +502,7 @@ make setup
 
 # Run quality checks
 make check            # Linting and type gates
-make test             # Testing
-bandit -r .           # Security scanning
+make tests            # Testing
 ```
 
 ## Next Steps
