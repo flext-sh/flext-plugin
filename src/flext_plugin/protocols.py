@@ -14,6 +14,7 @@ from flext_plugin._protocols import (
     FlextPluginProtocolsPlatform,
     FlextPluginProtocolsPlugin,
 )
+from flext_plugin._protocols._services.plugin import FlextPluginProtocolsServicesPlugin
 
 
 class FlextPluginProtocols(FlextCliProtocols):
@@ -29,6 +30,7 @@ class FlextPluginProtocols(FlextCliProtocols):
     """
 
     class Plugin(
+        FlextPluginProtocolsServicesPlugin,
         FlextPluginProtocolsBase,
         FlextPluginProtocolsPlatform,
         FlextPluginProtocolsPlugin,

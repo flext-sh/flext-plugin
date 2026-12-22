@@ -10,10 +10,9 @@ from collections.abc import MutableSequence, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from flext_cli import r, u
+from flext_cli import u
 
-import flext_plugin
-from flext_plugin import p
+from flext_plugin import c, m, p, r
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -80,7 +79,7 @@ class FlextPluginUtilitiesMetadata:
                 )
             plugins = cls._discover_metadata(search_path)
             return r[Sequence[p.Plugin.Metadata]].ok(plugins)
-        except flext_plugin.c.EXC_BROAD_IO_TYPE as error:
+        except c.EXC_BROAD_IO_TYPE as error:
             return r[Sequence[p.Plugin.Metadata]].fail_op(
                 "Plugin discovery",
                 error,
@@ -102,7 +101,7 @@ class FlextPluginUtilitiesMetadata:
         """
         try:
             return r[p.Plugin.Metadata].ok(cls._build_metadata(plugin_path))
-        except flext_plugin.c.EXC_BROAD_IO_TYPE as error:
+        except c.EXC_BROAD_IO_TYPE as error:
             return r[p.Plugin.Metadata].fail_op("Metadata extraction", error)
 
     @classmethod
@@ -121,7 +120,7 @@ class FlextPluginUtilitiesMetadata:
             if precheck.failure or plugin_path.suffix != ".py":
                 return precheck
             return cls._validate_python_plugin_file(plugin_path)
-        except flext_plugin.c.EXC_BROAD_IO_TYPE as error:
+        except c.EXC_BROAD_IO_TYPE as error:
             return r[bool].fail_op("Plugin file validation", error)
 
     @staticmethod
@@ -135,7 +134,7 @@ class FlextPluginUtilitiesMetadata:
         r indicating validation success or failure
 
         """
-        if not flext_plugin.c.Plugin.PluginValidation.PLUGIN_NAME_RE.match(name):
+        if not c.Plugin.PluginValidation.PLUGIN_NAME_RE.match(name):
             return r[bool].fail(
                 f"Invalid plugin name '{name}'. Must start with letter and "
                 "contain only letters, numbers, hyphens, and underscores.",
@@ -151,7 +150,7 @@ class FlextPluginUtilitiesMetadata:
 
         """
         version, description = cls._metadata_fields(plugin_path)
-        return flext_plugin.m.Plugin.Metadata(
+        return m.Plugin.Metadata(
             name=plugin_path.stem,
             version=version,
             description=description,
@@ -202,7 +201,7 @@ class FlextPluginUtilitiesMetadata:
             OSError: If ``read.failure``.
 
         """
-        version = flext_plugin.c.Plugin.DEFAULT_PLUGIN_VERSION
+        version = c.Plugin.DEFAULT_PLUGIN_VERSION
         description = f"Plugin from {plugin_path.name}"
         if plugin_path.suffix != ".py":
             return version, description
@@ -211,12 +210,8 @@ class FlextPluginUtilitiesMetadata:
             msg = read.error or "plugin metadata read failed"
             raise OSError(msg)
         content = read.value
-        version_match = flext_plugin.c.Plugin.PluginValidation.VERSION_DUNDER_RE.search(
-            content
-        )
-        doc_match = flext_plugin.c.Plugin.PluginValidation.DOCSTRING_TRIPLE_RE.search(
-            content
-        )
+        version_match = c.Plugin.PluginValidation.VERSION_DUNDER_RE.search(content)
+        doc_match = c.Plugin.PluginValidation.DOCSTRING_TRIPLE_RE.search(content)
         if version_match:
             version = version_match.group(1)
         if doc_match:

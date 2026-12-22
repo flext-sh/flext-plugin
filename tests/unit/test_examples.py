@@ -15,10 +15,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import u
+from tests import m, tm, u
 
 
 def _examples_dir() -> Path:
@@ -29,18 +28,18 @@ class TestsFlextPluginExamples:
     """Observable contract of the example scripts run as processes."""
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("module", "args"),
         [
-            flext_infra.FlextInfraTestRunner.nodes.param(
+            FlextInfraTestRunner.nodes.param(
                 "examples.basic_plugin", (), id="basic-plugin"
             ),
-            flext_infra.FlextInfraTestRunner.nodes.param(
+            FlextInfraTestRunner.nodes.param(
                 "examples.plugin_configuration",
                 (),
                 id="plugin-configuration",
             ),
-            flext_infra.FlextInfraTestRunner.nodes.param(
+            FlextInfraTestRunner.nodes.param(
                 "examples.docker_integration",
                 ("run",),
                 id="docker-integration-run",
@@ -54,17 +53,17 @@ class TestsFlextPluginExamples:
         """Each example exits 0 and emits no traceback to stderr."""
         result = u.Cli.run(
             [sys.executable, "-m", module, *args],
-            tests.m.Cli.RunRequest(
+            m.Cli.RunRequest(
                 cwd=_examples_dir().parent,
                 remove_env_keys=("PYTHONPATH",),
                 check=False,
             ),
         )
 
-        tests.tm.ok(result)
+        tm.ok(result)
         output = result.value
-        tests.tm.ok(u.Cli.process_succeeded(output.outcome))
-        tests.tm.that(output.stderr, lacks="Traceback (most recent call last)")
+        tm.ok(u.Cli.process_succeeded(output.outcome))
+        tm.that(output.stderr, lacks="Traceback (most recent call last)")
 
     @staticmethod
     def test_unknown_example_path_fails_with_nonzero_exit() -> None:
@@ -72,14 +71,14 @@ class TestsFlextPluginExamples:
         missing_path = _examples_dir() / "does_not_exist.py"
         result = u.Cli.run(
             [sys.executable, str(missing_path)],
-            tests.m.Cli.RunRequest(cwd=_examples_dir().parent, check=False),
+            m.Cli.RunRequest(cwd=_examples_dir().parent, check=False),
         )
 
-        tests.tm.ok(result)
-        tests.tm.that(result.value.outcome.raw_return_code, ne=0)
+        tm.ok(result)
+        tm.that(result.value.outcome.raw_return_code, ne=0)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.slow
+    @FlextInfraTestRunner.nodes.mark.slow
     def test_docker_integration_reports_service_connectivity() -> None:
         """With connection testing, the docker example prints a connectivity report."""
         result = u.Cli.run(
@@ -90,16 +89,16 @@ class TestsFlextPluginExamples:
                 "run",
                 "--test-connections",
             ],
-            tests.m.Cli.RunRequest(
+            m.Cli.RunRequest(
                 cwd=_examples_dir().parent,
                 remove_env_keys=("PYTHONPATH",),
                 check=False,
             ),
         )
 
-        tests.tm.ok(result)
-        tests.tm.ok(u.Cli.process_succeeded(result.value.outcome))
+        tm.ok(result)
+        tm.ok(u.Cli.process_succeeded(result.value.outcome))
         output = result.value.stdout
-        tests.tm.that(output, has="Service Connectivity Check")
-        tests.tm.that("Available" in output or "Unavailable" in output, truth=True)
-        tests.tm.that(output, lacks="Skipped")
+        tm.that(output, has="Service Connectivity Check")
+        tm.that("Available" in output or "Unavailable" in output, truth=True)
+        tm.that(output, lacks="Skipped")

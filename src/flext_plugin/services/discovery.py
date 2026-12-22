@@ -12,10 +12,7 @@ from collections.abc import MutableMapping, MutableSequence, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from flext_cli import r, u
-
-import flext_plugin
-from flext_plugin import p
+from flext_plugin import c, m, p, r, u
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -108,7 +105,7 @@ class FlextPluginDiscovery:
             if discovered:
                 return r[p.Plugin.DiscoveryData].ok(value=discovered[0])
             return r[p.Plugin.DiscoveryData].fail(f"Plugin not found at: {plugin_path}")
-        except flext_plugin.c.EXC_BROAD_IO_TYPE as error:
+        except c.EXC_BROAD_IO_TYPE as error:
             self.logger.exception("Failed to discover plugin at %s", plugin_path)
             return r[p.Plugin.DiscoveryData].fail(
                 f"Discovery error: {error!s}",
@@ -138,7 +135,7 @@ class FlextPluginDiscovery:
             return r[Sequence[p.Plugin.DiscoveryData]].ok(
                 value=list(discovered.values()),
             )
-        except flext_plugin.c.EXC_BROAD_IO_TYPE as error:
+        except c.EXC_BROAD_IO_TYPE as error:
             self.logger.exception("Plugin discovery failed")
             return r[Sequence[p.Plugin.DiscoveryData]].fail(
                 f"Discovery error: {error!s}",
@@ -161,7 +158,7 @@ class FlextPluginDiscovery:
         try:
             self.logger.debug("Plugin validation passed: %s", plugin_data.name)
             return r[bool].ok(value=True)
-        except flext_plugin.c.EXC_BROAD_IO_TYPE as error:
+        except c.EXC_BROAD_IO_TYPE as error:
             self.logger.exception("Plugin validation failed")
             return r[bool].fail(f"Validation error: {error!s}", exception=error)
 
@@ -249,7 +246,7 @@ class FlextPluginDiscovery:
                     len(discovered),
                 )
                 return r[Sequence[p.Plugin.DiscoveryData]].ok(value=discovered)
-            except flext_plugin.c.EXC_BROAD_IO_TYPE as error:
+            except c.EXC_BROAD_IO_TYPE as error:
                 self.logger.exception("File system discovery failed")
                 return r[Sequence[p.Plugin.DiscoveryData]].fail(
                     f"File discovery error: {error!s}",
@@ -292,12 +289,12 @@ class FlextPluginDiscovery:
             """
             if path.suffix != ".py":
                 return None
-            return flext_plugin.m.Plugin.DiscoveryData(
+            return m.Plugin.DiscoveryData(
                 name=path.stem,
-                version=flext_plugin.c.Plugin.DEFAULT_PLUGIN_VERSION,
+                version=c.Plugin.DEFAULT_PLUGIN_VERSION,
                 path=path,
-                discovery_type=flext_plugin.c.Plugin.DiscoveryTypeLiteral.FILE,
-                discovery_method=flext_plugin.c.Plugin.DiscoveryMethodLiteral.FILE_SYSTEM,
+                discovery_type=c.Plugin.DiscoveryTypeLiteral.FILE,
+                discovery_method=c.Plugin.DiscoveryMethodLiteral.FILE_SYSTEM,
                 metadata={},
             )
 
@@ -369,7 +366,7 @@ class FlextPluginDiscovery:
                     len(discovered),
                 )
                 return r[Sequence[p.Plugin.DiscoveryData]].ok(value=discovered)
-            except flext_plugin.c.EXC_BROAD_IO_TYPE as error:
+            except c.EXC_BROAD_IO_TYPE as error:
                 self.logger.exception("Entry point discovery failed")
                 return r[Sequence[p.Plugin.DiscoveryData]].fail(
                     f"Entry point discovery error: {error!s}",
@@ -401,16 +398,16 @@ class FlextPluginDiscovery:
                 getattr(
                     distribution,
                     "version",
-                    flext_plugin.c.Plugin.DEFAULT_PLUGIN_VERSION,
+                    c.Plugin.DEFAULT_PLUGIN_VERSION,
                 )
-                or flext_plugin.c.Plugin.DEFAULT_PLUGIN_VERSION
+                or c.Plugin.DEFAULT_PLUGIN_VERSION
             )
-            return flext_plugin.m.Plugin.DiscoveryData(
+            return m.Plugin.DiscoveryData(
                 name=entry_point.name,
                 version=version,
                 path=Path(str(distribution.locate_file(""))),
-                discovery_type=flext_plugin.c.Plugin.DiscoveryTypeLiteral.ENTRY_POINT,
-                discovery_method=flext_plugin.c.Plugin.DiscoveryMethodLiteral.ENTRY_POINTS,
+                discovery_type=c.Plugin.DiscoveryTypeLiteral.ENTRY_POINT,
+                discovery_method=c.Plugin.DiscoveryMethodLiteral.ENTRY_POINTS,
                 metadata={"entry_point": f"{entry_point.module}:{entry_point.attr}"},
             )
 

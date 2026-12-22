@@ -14,10 +14,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from flext_cli import r, u
+from flext_cli import u
 
-import flext_plugin
-from flext_plugin import p, t
+from flext_plugin import c, m, p, r, t
 
 
 class FlextPluginImplementations:
@@ -54,12 +53,12 @@ class FlextPluginImplementations:
                 )
             self._discovered.append(path.stem)
             return r[p.Plugin.DiscoveryData].ok(
-                flext_plugin.m.Plugin.DiscoveryData(
+                m.Plugin.DiscoveryData(
                     name=path.stem,
-                    version=flext_plugin.c.Plugin.DEFAULT_PLUGIN_VERSION,
+                    version=c.Plugin.DEFAULT_PLUGIN_VERSION,
                     path=path,
-                    discovery_type=flext_plugin.c.Plugin.DiscoveryTypeLiteral.FILE,
-                    discovery_method=flext_plugin.c.Plugin.DiscoveryMethodLiteral.FILE_SYSTEM,
+                    discovery_type=c.Plugin.DiscoveryTypeLiteral.FILE,
+                    discovery_method=c.Plugin.DiscoveryMethodLiteral.FILE_SYSTEM,
                     metadata={},
                 ),
             )
@@ -157,7 +156,7 @@ class FlextPluginImplementations:
             self._loaded.append(path.stem)
             return r[t.JsonMapping].ok({
                 "name": path.stem,
-                "version": flext_plugin.c.Plugin.DEFAULT_PLUGIN_VERSION,
+                "version": c.Plugin.DEFAULT_PLUGIN_VERSION,
                 "path": str(path),
                 "load_type": "file",
                 "loaded_at": "",

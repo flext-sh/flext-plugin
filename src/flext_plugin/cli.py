@@ -9,13 +9,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from flext_cli.services.cli import FlextCliCli
+from flext_cli import FlextCli
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
-class FlextPluginCli(FlextCliCli):
+class FlextPluginCli(FlextCli):
     """Flext-plugin CLI facade — extends flext-cli CLI."""
 
 
