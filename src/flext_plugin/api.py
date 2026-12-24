@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from flext_core import FlextRegistry
 
-from flext_plugin import p
-from flext_plugin._utilities import FlextPluginPlatform
+from flext_plugin import FlextPluginPlatform, p
 
 
 class FlextPluginApi(FlextPluginPlatform.PluginPlatformService):

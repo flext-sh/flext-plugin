@@ -11,8 +11,7 @@ from typing import override
 
 from flext_cli import r, s, u
 
-import flext_plugin
-from flext_plugin import FlextPluginSettings, m, p, t
+from flext_plugin import FlextPluginSettings, c, m, p, t
 
 
 class FlextPluginPlatform:
@@ -69,7 +68,7 @@ class FlextPluginPlatform:
             if validation.failure:
                 return validation
             return self.registry.register_plugin(
-                flext_plugin.c.Plugin.REGISTRY_CATEGORY, plugin.name, plugin
+                c.Plugin.REGISTRY_CATEGORY, plugin.name, plugin
             )
 
         def unregister_plugin(self, plugin_name: str) -> p.Result[bool]:
@@ -80,7 +79,7 @@ class FlextPluginPlatform:
 
             """
             return self.registry.unregister_plugin(
-                flext_plugin.c.Plugin.REGISTRY_CATEGORY, plugin_name
+                c.Plugin.REGISTRY_CATEGORY, plugin_name
             )
 
         def fetch_plugin(self, plugin_name: str) -> p.Result[p.Plugin.Instance]:
@@ -90,9 +89,7 @@ class FlextPluginPlatform:
                 The registered instance or a lookup or contract failure.
 
             """
-            result = self.registry.fetch_plugin(
-                flext_plugin.c.Plugin.REGISTRY_CATEGORY, plugin_name
-            )
+            result = self.registry.fetch_plugin(c.Plugin.REGISTRY_CATEGORY, plugin_name)
             if result.failure:
                 return r[p.Plugin.Instance].from_failure(result)
             plugin = result.value
@@ -111,9 +108,9 @@ class FlextPluginPlatform:
             """
             return self.fetch_plugin(plugin_name).map(
                 lambda plugin: str(
-                    flext_plugin.c.Plugin.PluginStatus.ACTIVE
+                    c.Plugin.PluginStatus.ACTIVE
                     if plugin.is_enabled
-                    else flext_plugin.c.Plugin.PluginStatus.INACTIVE
+                    else c.Plugin.PluginStatus.INACTIVE
                 )
             )
 
@@ -133,7 +130,7 @@ class FlextPluginPlatform:
                 Registered instances or the first registry or payload failure.
 
             """
-            names = self.registry.list_plugins(flext_plugin.c.Plugin.REGISTRY_CATEGORY)
+            names = self.registry.list_plugins(c.Plugin.REGISTRY_CATEGORY)
             if names.failure:
                 return r[Sequence[p.Plugin.Instance]].from_failure(names)
             plugins: MutableSequence[p.Plugin.Instance] = []
@@ -196,7 +193,7 @@ class FlextPluginPlatform:
                 {
                     "name": loaded.value["name"],
                     "plugin_version": loaded.value.get(
-                        "version", flext_plugin.c.Plugin.DEFAULT_PLUGIN_VERSION
+                        "version", c.Plugin.DEFAULT_PLUGIN_VERSION
                     ),
                     "metadata": loaded.value,
                 },
@@ -305,7 +302,7 @@ class FlextPluginPlatform:
                 return r[p.Plugin.Snapshot].from_failure(plugins)
             return r[p.Plugin.Snapshot].ok(
                 m.Plugin.Registry(
-                    version=flext_plugin.c.Plugin.DEFAULT_PLUGIN_VERSION,
+                    version=c.Plugin.DEFAULT_PLUGIN_VERSION,
                     plugins={
                         plugin.name: dict(
                             u.json_mapping_adapter().validate_python(

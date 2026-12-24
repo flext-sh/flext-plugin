@@ -12,12 +12,12 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import flext_plugin
+from flext_plugin import FlextPluginApi
 
 
 def main() -> None:
     """Demonstrate basic plugin creation and usage."""
-    api = flext_plugin.FlextPluginApi.fetch_global()
+    api = FlextPluginApi.fetch_global()
     _ = api.list_plugins()
 
 
