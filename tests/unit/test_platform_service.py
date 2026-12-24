@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 import flext_infra
 
@@ -15,6 +15,8 @@ from tests import c
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests import p, t
 
 
 class TestsFlextPluginPlatformService:
@@ -36,6 +38,33 @@ class TestsFlextPluginPlatformService:
                 first.model_dump()[field_name],
                 eq=tests.m.Plugin.Execution.model_fields[field_name].default,
             )
+
+    @staticmethod
+    def test_a_raising_executor_never_leaves_a_running_record() -> None:
+        """The original exception escapes and the record states how it ended."""
+
+        class RaisingExecutor(tests.u.Plugin.EchoExecutor):
+            """Executor whose plugin code raises."""
+
+            @override
+            def execute_plugin(
+                self, plugin_name: str, context: t.JsonMapping
+            ) -> p.Result[t.JsonMapping]:
+                msg = f"{plugin_name} crashed"
+                raise RuntimeError(msg)
+
+        api = tests.FlextPluginApi(executor=RaisingExecutor())
+        payload = tests.m.Plugin.Entity(name="raising-plugin")
+        tests.tm.ok(api.register_plugin(payload))
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            RuntimeError, match="raising-plugin crashed"
+        ):
+            api.execute_plugin(payload.name, {}, execution_id="raised")
+        record = tests.tm.not_none(api.fetch_execution("raised"))
+        tests.tm.that(api.list_running_executions(), eq=[])
+        tests.tm.ok(record.is_completed)
+        tests.tm.fail(record.success)
+        tests.tm.that(record.error_message, eq="raising-plugin crashed")
 
     @staticmethod
     def test_execution_honors_explicit_id_and_records_completed_state() -> None:
