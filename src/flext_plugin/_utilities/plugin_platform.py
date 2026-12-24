@@ -239,14 +239,16 @@ class FlextPluginPlatform:
             execution.is_running = True
             execution.started_at = u.generate_iso_timestamp()
             self.executions[execution.execution_id] = execution
-            result = self.executor.execute_plugin(
-                plugin_name,
-                execution.input_data,
-            )
-            execution.is_running = False
-            execution.is_completed = True
+            try:
+                result = self.executor.execute_plugin(plugin_name, execution.input_data)
+            except Exception as error:
+                execution.error_message = str(error)
+                raise
+            finally:
+                execution.is_running = False
+                execution.is_completed = True
+                execution.completed_at = u.generate_iso_timestamp()
             execution.success = result.success
-            execution.completed_at = u.generate_iso_timestamp()
             if result.failure:
                 execution.error_message = result.error
                 return r[p.Plugin.Run].from_failure(result)
