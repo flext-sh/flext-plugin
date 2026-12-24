@@ -1,12 +1,12 @@
 # flext-plugin API Overview
 
+<!-- @flext-generated: full -->
+
 <!-- TOC START -->
 
 - [Next Pages](#next-pages)
 
 <!-- TOC END -->
-
-<!-- AUTO-GENERATED — DO NOT EDIT MANUALLY -->
 
 - Package: `flext_plugin`
 - Version: `0.12.0`
@@ -19,12 +19,12 @@
 - Project class: `domain`
 - Keywords: `architecture`, `enterprise`, `extensions`, `flext`, `plugins`, `typed`
 - Main facades: `FlextPluginVersion`, `FlextPluginConfig`, `FlextPluginSettings`,
-  `FlextPluginApi`, `FlextPluginServiceBase`, `FlextPluginCli`,
-  `FlextPluginModelsConfig`, `FlextPluginConstants` (+5 more)
+  `FlextPluginPlatform`, `FlextPluginApi`, `FlextPluginServiceBase`, `FlextPluginCli`,
+  `FlextPluginModelsConfig` (+5 more)
 - Alias exports: `s`, `c`, `m`, `p`, `t`, `u`, `d`, `e`, `h`, `r`, `x`
 - Public symbol exports: `FlextPluginVersion`, `FlextPluginConfig`, `config`,
-  `FlextPluginSettings`, `settings`, `FlextPluginApi`, `plugin`,
-  `FlextPluginServiceBase`, `FlextPluginCli`, `main` (+7 more)
+  `FlextPluginSettings`, `settings`, `FlextPluginPlatform`, `FlextPluginApi`, `plugin`,
+  `FlextPluginServiceBase`, `FlextPluginCli` (+7 more)
 - Exported module shortcuts: *none*
 - Generated module pages: `9`
 

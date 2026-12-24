@@ -19,7 +19,7 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
-import flext_plugin
+from flext_plugin import FlextPluginApi
 
 if TYPE_CHECKING:
     from examples import t
@@ -86,7 +86,7 @@ def create_ldap_plugin_config() -> t.JsonMapping:
 def main() -> None:
     """Demonstrate plugin configuration patterns."""
     create_database_plugin_config()
-    _ = flext_plugin.FlextPluginApi.fetch_global()
+    _ = FlextPluginApi.fetch_global()
     create_ldap_plugin_config()
 
 
