@@ -18,10 +18,8 @@ from typing import TYPE_CHECKING, Annotated, Final, override
 
 from flext_cli import cli
 
-import examples
-import flext_plugin
-from examples import m, p, s, t
-from flext_plugin import FlextPluginModels
+from examples import c, m, p, r, s, t
+from flext_plugin import FlextPluginApi, FlextPluginModels, FlextPluginPlatform
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -66,7 +64,7 @@ def create_docker_postgres_plugin() -> tuple[
         "host": "localhost",
         "port": 5432,
         "database": "flext_db",
-        examples.c.ContextScope.USER: "flext",
+        c.ContextScope.USER: "flext",
         "password": os.environ.get("FLEXT_DEMO_POSTGRES_PASSWORD", "<demo>"),
         "ssl_mode": "prefer",
         "connection_timeout": 10,
@@ -78,7 +76,7 @@ def create_docker_postgres_plugin() -> tuple[
         plugin_version="1.0.0",
         description="PostgreSQL database connector for Docker environment",
         author=_AUTHOR,
-        plugin_type=examples.c.Plugin.Type.DATABASE,
+        plugin_type=c.Plugin.Type.DATABASE,
         is_enabled=True,
         metadata={"dependencies": ["psycopg2-binary"]},
     )
@@ -112,7 +110,7 @@ def create_docker_redis_plugin() -> tuple[
         plugin_version="1.0.0",
         description="Redis cache connector for Docker environment",
         author=_AUTHOR,
-        plugin_type=examples.c.Plugin.Type.DATABASE,
+        plugin_type=c.Plugin.Type.DATABASE,
         is_enabled=True,
         metadata={"dependencies": ["redis"]},
     )
@@ -146,7 +144,7 @@ def create_docker_ldap_plugin() -> tuple[
         plugin_version="1.0.0",
         description="LDAP directory connector for Docker environment",
         author=_AUTHOR,
-        plugin_type=examples.c.Plugin.Type.AUTHENTICATION,
+        plugin_type=c.Plugin.Type.AUTHENTICATION,
         is_enabled=True,
         metadata={"dependencies": ["ldap3"]},
     )
@@ -203,16 +201,14 @@ class ExamplesFlextPluginDockerIntegrationCommand(s[bool]):
         postgres_plugin, _postgres_config = create_docker_postgres_plugin()
         redis_plugin, _redis_config = create_docker_redis_plugin()
         ldap_plugin, _ldap_config = create_docker_ldap_plugin()
-        _ = flext_plugin.FlextPluginApi.fetch_global()
+        _ = FlextPluginApi.fetch_global()
         for plugin in (postgres_plugin, redis_plugin, ldap_plugin):
-            validation_result = (
-                flext_plugin.FlextPluginPlatform.Rules.validate_business_rules(
-                    plugin,
-                )
+            validation_result = FlextPluginPlatform.Rules.validate_business_rules(
+                plugin,
             )
             if validation_result.failure:
-                return examples.r[bool].from_failure(validation_result)
-        return examples.r[bool].ok(value=True)
+                return r[bool].from_failure(validation_result)
+        return r[bool].ok(value=True)
 
 
 def _run_docker_integration_command(
