@@ -6,6 +6,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import sys
 from collections.abc import MutableSequence, Sequence
 from typing import override
 
@@ -236,15 +237,19 @@ class FlextPluginPlatform:
             execution.is_running = True
             execution.started_at = u.generate_iso_timestamp()
             self.executions[execution.execution_id] = execution
+            returned = False
             try:
                 result = self.executor.execute_plugin(plugin_name, execution.input_data)
-            except Exception as error:
-                execution.error_message = str(error)
-                raise
+                returned = True
             finally:
                 execution.is_running = False
                 execution.is_completed = True
                 execution.completed_at = u.generate_iso_timestamp()
+                if not returned:
+                    # The escaping exception, an interruption included, is
+                    # recorded and never caught.
+                    escaping = sys.exception()
+                    execution.error_message = f"{type(escaping).__name__}: {escaping}"
             execution.success = result.success
             if result.failure:
                 execution.error_message = result.error

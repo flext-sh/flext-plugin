@@ -37,7 +37,17 @@ class TestsFlextPluginPlatformService:
             )
 
     @staticmethod
-    def test_a_raising_executor_never_leaves_a_running_record() -> None:
+    @FlextInfraTestRunner.nodes.mark.parametrize(
+        ("failure", "reason"),
+        [
+            (RuntimeError("plugin crashed"), "RuntimeError: plugin crashed"),
+            (RuntimeError(), "RuntimeError: "),
+            (KeyboardInterrupt(), "KeyboardInterrupt: "),
+        ],
+    )
+    def test_a_raising_executor_never_leaves_a_running_record(
+        failure: BaseException, reason: str
+    ) -> None:
         """The original exception escapes and the record states how it ended."""
 
         class RaisingExecutor(u.Plugin.EchoExecutor):
@@ -47,21 +57,20 @@ class TestsFlextPluginPlatformService:
             def execute_plugin(
                 self, plugin_name: str, context: t.JsonMapping
             ) -> p.Result[t.JsonMapping]:
-                msg = f"{plugin_name} crashed"
-                raise RuntimeError(msg)
+                raise failure
 
         api = FlextPluginApi(executor=RaisingExecutor())
         payload = m.Plugin.Entity(name="raising-plugin")
         tm.ok(api.register_plugin(payload))
-        with FlextInfraTestRunner.nodes.raises(
-            RuntimeError, match="raising-plugin crashed"
-        ):
+        with FlextInfraTestRunner.nodes.raises(type(failure)) as escaped:
             api.execute_plugin(payload.name, {}, execution_id="raised")
+        tm.that(escaped.value is failure, eq=True)
         record = tm.not_none(api.fetch_execution("raised"))
         tm.that(api.list_running_executions(), eq=[])
-        tm.ok(record.is_completed)
-        tm.fail(record.success)
-        tm.that(record.error_message, eq="raising-plugin crashed")
+        tm.that(record.is_completed, eq=True)
+        tm.that(record.success, eq=False)
+        tm.that(record.completed_at, none=False)
+        tm.that(record.error_message, eq=reason)
 
     @staticmethod
     def test_execution_honors_explicit_id_and_records_completed_state() -> None:

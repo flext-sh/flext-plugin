@@ -33,24 +33,7 @@ class FlextPluginApi(FlextPluginPlatform.PluginPlatformService):
         )
 
 
-plugin: p.Plugin.PlatformService
-"""Public plugin instance; composed on first read and then retained."""
-
-
-def __getattr__(name: str) -> p.Plugin.PlatformService:
-    """Compose the public instance only when it is read.
-
-    Returns:
-        The retained plugin platform.
-
-    Raises:
-        AttributeError: For any other name.
-
-    """
-    if name == "plugin":
-        instance = globals()["plugin"] = FlextPluginApi()
-        return instance
-    raise AttributeError(name)
-
+plugin: p.Plugin.PlatformService = FlextPluginApi()
+"""Explicitly composed public plugin instance."""
 
 __all__: list[str] = ["FlextPluginApi", "plugin"]
