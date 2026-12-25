@@ -18,7 +18,6 @@ from tests import (
     c,
     m,
     p,
-    plugin,
     tm,
     u,
 )
@@ -41,9 +40,9 @@ class TestsFlextPluginApi:
         tm.that(runtime_settings.model_dump(), eq=supplied.model_dump())
 
     @staticmethod
-    def test_public_instance_exposes_the_structural_lifecycle_contract() -> None:
-        """The composed public instance needs no concrete facade annotation."""
-        public_api: p.Plugin.PlatformService = plugin
+    def test_public_api_exposes_the_structural_lifecycle_contract() -> None:
+        """A composed API needs no concrete facade annotation."""
+        public_api: p.Plugin.PlatformService = FlextPluginApi()
         tm.that(isinstance(public_api, p.Plugin.PlatformService), truth=True)
         tm.ok(public_api.execute())
 

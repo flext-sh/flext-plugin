@@ -23,8 +23,8 @@
   `FlextPluginModelsConfig` (+5 more)
 - Alias exports: `s`, `c`, `m`, `p`, `t`, `u`, `d`, `e`, `h`, `r`, `x`
 - Public symbol exports: `FlextPluginVersion`, `FlextPluginConfig`, `config`,
-  `FlextPluginSettings`, `settings`, `FlextPluginPlatform`, `FlextPluginApi`, `plugin`,
-  `FlextPluginServiceBase`, `FlextPluginCli` (+7 more)
+  `FlextPluginSettings`, `settings`, `FlextPluginPlatform`, `FlextPluginApi`,
+  `FlextPluginServiceBase`, `FlextPluginCli`, `main` (+6 more)
 - Exported module shortcuts: *none*
 - Generated module pages: `9`
 

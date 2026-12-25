@@ -33,7 +33,4 @@ class FlextPluginApi(FlextPluginPlatform.PluginPlatformService):
         )
 
 
-plugin: p.Plugin.PlatformService = FlextPluginApi()
-"""Explicitly composed public plugin instance."""
-
-__all__: list[str] = ["FlextPluginApi", "plugin"]
+__all__: list[str] = ["FlextPluginApi"]

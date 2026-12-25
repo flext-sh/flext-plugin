@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from flext_plugin._config import FlextPluginConfig, config
     from flext_plugin._settings import FlextPluginSettings, settings
     from flext_plugin._utilities import FlextPluginPlatform
-    from flext_plugin.api import FlextPluginApi, plugin
+    from flext_plugin.api import FlextPluginApi
     from flext_plugin.base import FlextPluginServiceBase, s
     from flext_plugin.cli import FlextPluginCli, main
     from flext_plugin.config_models import FlextPluginModelsConfig
@@ -69,7 +69,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "m": ".models",
     "main": ".cli",
     "p": ".protocols",
-    "plugin": ".api",
     "r": "flext_cli",
     "s": ".base",
     "settings": "._settings",
@@ -107,7 +106,6 @@ __all__ = (
     "m",
     "main",
     "p",
-    "plugin",
     "r",
     "s",
     "settings",
