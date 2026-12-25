@@ -110,9 +110,12 @@ class TestsFlextPluginApi:
         tm.that(api.list_plugins().value, eq=[])
 
     @staticmethod
-    def test_service_registry_port_is_required_and_validated() -> None:
-        """An uncomposed service cannot construct its missing collaborator."""
-        tm.fail(u.validate_value(FlextPluginPlatform.PluginPlatformService, {}))
+    def test_service_composes_and_validates_its_registry_port() -> None:
+        """The owning service supplies its own registry and refuses a wrong one."""
+        first = FlextPluginPlatform.PluginPlatformService()
+        second = FlextPluginPlatform.PluginPlatformService()
+        tm.that(isinstance(first.registry, p.Registry), truth=True)
+        tm.that(first.registry is second.registry, eq=False)
         tm.fail(
             u.validate_value(
                 FlextPluginPlatform.PluginPlatformService, {"registry": "invalid"}
