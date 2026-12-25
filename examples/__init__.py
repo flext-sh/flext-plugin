@@ -17,22 +17,7 @@ if TYPE_CHECKING:
     from examples.protocols import ExamplesFlextPluginProtocols
     from examples.typings import ExamplesFlextPluginTypes
     from examples.utilities import ExamplesFlextPluginUtilities, u
-    from flext_plugin import (
-        c,
-        config,
-        d,
-        e,
-        h,
-        m,
-        main,
-        p,
-        plugin,
-        r,
-        s,
-        settings,
-        t,
-        x,
-    )
+    from flext_plugin import c, config, d, e, h, m, main, p, r, s, settings, t, x
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
@@ -49,7 +34,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "m": "flext_plugin",
     "main": "flext_plugin",
     "p": "flext_plugin",
-    "plugin": "flext_plugin",
     "r": "flext_plugin",
     "s": "flext_plugin",
     "settings": "flext_plugin",
@@ -71,7 +55,6 @@ __all__ = (
     "m",
     "main",
     "p",
-    "plugin",
     "r",
     "s",
     "settings",

@@ -1,11 +1,10 @@
 """Behavioral tests for the flext_plugin public import contract.
 
 The package promises a stable public surface through ``__all__``: the seven
-``FlextPlugin*`` facades, the ``plugin`` alias, the short facade aliases
-(``c``/``m``/``p``/``t``/``u`` and the re-exported ``flext_core`` kernel
-aliases), and version metadata. These tests assert that contract as observable
-behavior — every advertised name imports and resolves to a real object — rather
-than poking module internals.
+``FlextPlugin*`` facades, the short facade aliases (``c``/``m``/``p``/``t``/``u``
+and the re-exported ``flext_core`` kernel aliases), and version metadata. These
+tests assert that contract as observable behavior — every advertised name imports
+and resolves to a real object — rather than poking module internals.
 
 Copyright (c) 2026 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -27,7 +26,6 @@ from tests import (
     FlextPluginSettings,
     FlextPluginTypes,
     FlextPluginUtilities,
-    plugin,
     tm,
 )
 
@@ -71,11 +69,6 @@ class TestsFlextPluginImports:
         resolved = getattr(flext_plugin, facade_name)
         tm.ok(isinstance(resolved, type))
         tm.ok(resolved is expected)
-
-    @staticmethod
-    def test_plugin_alias_is_the_api_facade() -> None:
-        """The ``plugin`` alias is an instance of the ``FlextPluginApi`` facade."""
-        tm.ok(isinstance(plugin, FlextPluginApi))
 
     @staticmethod
     @FlextInfraTestRunner.nodes.mark.parametrize(
