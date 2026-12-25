@@ -28,6 +28,7 @@ class TestsFlextPluginExamples:
     """Observable contract of the example scripts run as processes."""
 
     @staticmethod
+    @FlextInfraTestRunner.nodes.mark.slow
     @FlextInfraTestRunner.nodes.mark.parametrize(
         ("module", "args"),
         [
@@ -66,6 +67,7 @@ class TestsFlextPluginExamples:
         tm.that(output.stderr, lacks="Traceback (most recent call last)")
 
     @staticmethod
+    @FlextInfraTestRunner.nodes.mark.slow
     def test_unknown_example_path_fails_with_nonzero_exit() -> None:
         """Running a non-existent example surfaces a failure, not silent success."""
         missing_path = _examples_dir() / "does_not_exist.py"

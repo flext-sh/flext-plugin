@@ -1,4 +1,4 @@
-"""Plugin lifecycle operations over an explicitly injected canonical registry.
+"""Plugin lifecycle operations over the canonical registry the service composes.
 
 Copyright (c) 2026 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -11,6 +11,7 @@ from collections.abc import MutableSequence, Sequence
 from typing import override
 
 from flext_cli import r, s, u
+from flext_core import FlextRegistry
 
 from flext_plugin import FlextPluginSettings, c, m, p, t
 
@@ -39,8 +40,13 @@ class FlextPluginPlatform:
             return r[bool].ok(value=True)
 
     class PluginPlatformService(s[p.Plugin.Snapshot], m.Plugin.PortOptions):
-        """Use cases sharing one required registry, with no mirrored plugin store."""
+        """Use cases over one registry per instance, with no mirrored plugin store."""
 
+        registry: t.Port[p.Registry] = m.Field(
+            default_factory=FlextRegistry.create,
+            exclude=True,
+            description="Plugin registry of this instance; inject one to share it",
+        )
         settings_type: t.Port[p.SettingsType] | None = m.Field(
             default=FlextPluginSettings,
             exclude=True,
