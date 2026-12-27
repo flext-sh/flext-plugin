@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     )
     from flext_plugin._config import FlextPluginConfig, config
     from flext_plugin._settings import FlextPluginSettings, settings
+    from flext_plugin._utilities import FlextPluginPlatform
     from flext_plugin.api import FlextPluginApi, plugin
     from flext_plugin.base import FlextPluginServiceBase, s
     from flext_plugin.cli import FlextPluginCli, main
@@ -35,7 +36,7 @@ if TYPE_CHECKING:
     from flext_plugin.models import FlextPluginModels, m
     from flext_plugin.protocols import FlextPluginProtocols, p
     from flext_plugin.typings import FlextPluginTypes, t
-    from flext_plugin.utilities import FlextPluginPlatform, FlextPluginUtilities, u
+    from flext_plugin.utilities import FlextPluginUtilities, u
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
@@ -45,7 +46,7 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextPluginConstants": ".constants",
     "FlextPluginModels": ".models",
     "FlextPluginModelsConfig": ".config_models",
-    "FlextPluginPlatform": ".utilities",
+    "FlextPluginPlatform": "._utilities",
     "FlextPluginProtocols": ".protocols",
     "FlextPluginServiceBase": ".base",
     "FlextPluginSettings": "._settings",
